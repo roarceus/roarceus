@@ -7,7 +7,7 @@
   
 - 🔭 I’m currently working on **Cloud Computing and Full-Stack Development**
 - 🌱 I’m currently expanding my expertise in **Go & Kubernetes**
-- 👨‍💻 Get to know me by visiting my [Dev](https://roarceus.github.io/portfolio/) | [Design](https://sohanpatil.framer.website/) Portfolios
+- 👨‍💻 Get to know me by visiting my [Dev](https://roarceus.github.io) | [Design](https://sohanpatil.framer.website/) Portfolios
 - 💬 Ask me about **Full-Stack and Cloud Development**
 - 📫 Reach me at **sohan.patil98@gmail.com**
 - 📄 Know about my experiences [Resume](https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link)
