@@ -1,84 +1,74 @@
-<h1 align="center">Hello there <img src="https://github.com/roarceus/roarceus/blob/main/images/hand-wave.gif" width ="40">, I'm Sohan</h1>
-<h3 align="center">A passionate Full-Stack developer studying at Northeastern University</h3>
+<h1 align="center">Hi, I'm Sohan <img src="images/hand-wave.gif" width="32"></h1>
+<p align="center">DevOps & Cloud Engineer · Full-Stack Developer · CKA Certified · Northeastern University</p>
 
 <table align="center">
-<tr border="none">
+<tr>
 <td width="50%" align="left">
-  
-- 🔭 I’m currently working on **Cloud Computing and Full-Stack Development**
-- 🌱 I’m currently expanding my expertise in **Go & Kubernetes**
-- 👨‍💻 Get to know me by visiting my [Dev](https://roarceus.github.io) | [Design](https://sohanpatil.framer.website/) Portfolios
+
+- 🔭 Working on **Cloud Computing and Full-Stack Development**
+- 🌱 Expanding my expertise in **Go & Kubernetes**
+- 🏅 **Certified Kubernetes Administrator (CKA)**
+- 👨‍💻 Portfolios: [Dev](https://roarceus.github.io) · [Design](https://sohanpatil.framer.website/)
 - 💬 Ask me about **Full-Stack and Cloud Development**
-- 📫 Reach me at **sohan.patil98@gmail.com**
-- 📄 Know about my experiences [Resume](https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link)
-- ⚡ Fun fact **I am into dexterity hobbies - Rubik's, Legos, and Balisongs!**
+- ⚡ Fun fact: I'm into dexterity hobbies (Rubik's, Legos, and Balisongs!)
 
 </td>
 <td width="50%" align="center">
-  <img align="center" alt="Coding" width="400" src="https://github.com/roarceus/roarceus/blob/main/images/programming.gif">
+  <img alt="Coding" width="400" src="images/programming.gif">
 </td>
 </tr>
 </table>
 
-<p align="center"> 
-  <a href="https://github.com/ryo-ma/github-profile-trophy">
-    <img src="https://github-profile-trophy-plum-ten.vercel.app/?username=roarceus&column=7&rank=-?&theme=dark&bg_color=000000" alt="roarceus" />
-  </a> 
-</p>
-
 ![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
 
-<h2 align="center">Featured Organization: askTRACE Insight Platform</h2>
+<h2 align="center">Featured Organization</h2>
 
 <table align="center">
   <tr>
-    <td align="center" width="160">
+    <td align="center" width="140">
       <a href="https://github.com/trace-survey-analysis" target="_blank">
-        <img src="https://github.com/roarceus/roarceus/blob/main/images/askTrace-logo.png" width="120" alt="askTRACE Logo">
+        <img src="images/askTrace-logo.png" width="100" alt="askTRACE Logo">
       </a>
     </td>
     <td>
-      <p>
-        Explore our work on analyzing and gaining insights from TRACE (Teacher Ratings and Course Evaluations) surveys at
-        <a href="https://github.com/trace-survey-analysis"><b>askTRACE</b></a> - an AI-powered platform that helps students better understand course feedback.
-      </p>
+      <a href="https://github.com/trace-survey-analysis"><b>askTRACE Insight Platform</b></a>: an AI-powered platform that analyzes TRACE (Teacher Ratings and Course Evaluations) surveys to help students better understand course feedback.
     </td>
   </tr>
 </table>
 
 ![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
 
-<h2 align="center">My Statistics</h2>
+<h2 align="center">GitHub Stats</h2>
+
 <p align="center">
+  <a href="https://github.com/ryo-ma/github-profile-trophy">
+    <img src="https://github-profile-trophy-plum-ten.vercel.app/?username=roarceus&column=7&rank=-?&theme=dark&bg_color=000000" alt="Trophies" />
+  </a>
+</p>
+
 <table align="center">
-<tr border="none">
+<tr>
 <td width="50%" align="center">
-  
-  <img align="center" src="https://github-readme-stats-ivory-xi-93.vercel.app/api?username=roarceus&theme=tokyonight&show_icons=true&count_private=true" />
+  <img src="https://github-readme-stats-ivory-xi-93.vercel.app/api?username=roarceus&theme=tokyonight&show_icons=true&count_private=true" alt="GitHub Stats" />
   <br><br>
-  <img src="https://github-readme-streak-stats-virid-xi.vercel.app?user=roarceus&theme=tokyonight&hide_border=false" alt="Mark streak" />
-  <p align="left">
-    <img src="https://komarev.com/ghpvc/?username=roarceus&style=for-the-badge&color=blue&abbreviated=true" alt="roarceuspvc">
-  </p>
+  <img src="https://github-readme-streak-stats-virid-xi.vercel.app?user=roarceus&theme=tokyonight&hide_border=false" alt="Streak" />
 </td>
 <td width="50%" align="center">
-  <img align="center" src="https://github-readme-stats-ivory-xi-93.vercel.app/api/top-langs/?username=roarceus&hide=html,java,css,scss,php&size_weight=0.3&count_weight=0.7&theme=tokyonight&hide_border=false&no-bg=true&no-frame=true&langs_count=8"/>
+  <img src="https://github-readme-stats-ivory-xi-93.vercel.app/api/top-langs/?username=roarceus&hide=html,java,css,scss,php&size_weight=0.3&count_weight=0.7&theme=tokyonight&hide_border=false&no-bg=true&no-frame=true&langs_count=8" alt="Top Languages" />
 </td>
 </tr>
 </table>
 
-![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
-
-<h2 align="center">GitHub Activity Graph</h2>
-<p align="center"> 
+<p align="center">
   <a href="https://github.com/ashutosh00710/github-readme-activity-graph">
-    <img src="https://github-readme-activity-graph-sigma-pied.vercel.app/graph?username=roarceus&theme=tokyo-night&area=true&hide_border=true" alt="roarceus" />
-  </a> 
+    <img src="https://github-readme-activity-graph-sigma-pied.vercel.app/graph?username=roarceus&theme=tokyo-night&area=true&hide_border=true" alt="Activity Graph" />
+  </a>
 </p>
 
 ![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
 
-<h2 align="center">Languages and Tools</h2>
+<h2 align="center">Tech Stack</h2>
+
 <table align="center">
   <tr><td><b>Languages</b></td><td><img src="https://skillicons.dev/icons?i=ts,js,python,go" alt="Languages" /></td></tr>
   <tr><td><b>Cloud & DevOps</b></td><td><img src="https://skillicons.dev/icons?i=aws,gcp,docker,kubernetes,terraform,jenkins,githubactions,bash,linux" alt="Cloud & DevOps" /></td></tr>
@@ -90,20 +80,22 @@
 
 ![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
 
-## <b>Let's Connect!</b>   <img src="https://user-images.githubusercontent.com/74038190/214644145-264f4759-7633-441e-9d67-d8dda9d50d26.gif" width ="60">
-<br>
-<ul>
-  <a href="https://www.linkedin.com/in/sohanpatil98" target="_blank">
-      <img src="https://img.shields.io/badge/linkedin: Sohan Patil -%2300acee.svg?color=405DE6&style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn Profile of Sohan Patil" title="LinkedIn Profile of Sohan Patil" style="margin-bottom: 5px;"/>
-  </a>
-</ul>
-<br>
+<h2 align="center">Let's Connect <img src="https://user-images.githubusercontent.com/74038190/214644145-264f4759-7633-441e-9d67-d8dda9d50d26.gif" width="40"></h2>
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/sohanpatil98" target="_blank"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+  <a href="mailto:sohan.patil98@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
+  <a href="https://roarceus.github.io" target="_blank"><img src="https://img.shields.io/badge/Portfolio-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Portfolio" /></a>
+  <a href="https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link" target="_blank"><img src="https://img.shields.io/badge/Resume-34A853?style=for-the-badge&logo=googledrive&logoColor=white" alt="Resume" /></a>
+</p>
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=roarceus&style=for-the-badge&color=blue&abbreviated=true" alt="Profile views">
+</p>
 
 <!--
-![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
-
 ## <b>Green squares were busy making impact on a private GitHub 🌱</b>
 <br>
-<img align="center" src="https://github.com/roarceus/roarceus/blob/main/images/mc-contributions.png" alt="MasterControl Contributions Graph">
+<img align="center" src="images/mc-contributions.png" alt="MasterControl Contributions Graph">
 </br>
 -->
