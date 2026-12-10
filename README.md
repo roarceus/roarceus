@@ -62,7 +62,7 @@
   </p>
 </td>
 <td width="50%" align="center">
-  <img align="center" src="https://github-readme-stats.anuraghazra1.vercel.app/api/top-langs/?username=roarceus&hide=python,html,java&theme=tokyonight&hide_border=false&no-bg=true&no-frame=true&langs_count=10"/>
+  <img align="center" src="https://github-readme-stats-ivory-xi-93.vercel.app/api/top-langs/?username=roarceus&hide=html,java,css,scss,php&size_weight=0.3&count_weight=0.7&theme=tokyonight&hide_border=false&no-bg=true&no-frame=true&langs_count=8"/>
 </td>
 </tr>
 </table>
