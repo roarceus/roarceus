@@ -8,7 +8,7 @@
 - 🔭 Working on **Cloud Computing and Full-Stack Development**
 - 🌱 Expanding my expertise in **Go & Kubernetes**
 - 🏅 **Certified Kubernetes Administrator (CKA)**
-- 👨‍💻 Portfolios: [Dev](https://roarceus.github.io) · [Design](https://sohanpatil.framer.website/)
+- ☸️ My [portfolio](https://roarceus.github.io) runs as a cluster. Status: `Running` · Restarts: `0` · Hiring: `Ready`
 - 💬 Ask me about **Full-Stack and Cloud Development**
 - ⚡ Fun fact: I'm into dexterity hobbies (Rubik's, Legos, and Balisongs!)
 
