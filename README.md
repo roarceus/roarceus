@@ -78,43 +78,15 @@
 
 ![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
 
-<h2 align="left">Languages and Tools</h2>
-
-<!-- Programming Languages -->
-<h2 align="center"> Programming Languages</h2>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=js,ts,python,go" alt="Programming Languages" />
-</p>
-
-<!-- DevOps & Cloud -->
-<h2 align="center"> DevOps & Cloud</h2>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=aws,gcp,docker,kubernetes,terraform,jenkins,githubactions,bash,linux" alt="DevOps & Cloud" />
-</p>
-
-<!-- Backend Development -->
-<h2 align="center"> Backend Development</h2>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=nodejs,express,fastapi" alt="Backend Development" />
-</p>
-
-<!-- Frontend Development -->
-<h2 align="center"> Frontend Development</h2>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=react,html,css,sass,bootstrap" alt="Frontend Development" />
-</p>
-
-<!-- Databases -->
-<h2 align="center"> Databases</h2>
-<p align="center">
-    <img src="https://skillicons.dev/icons?i=mysql,postgresql,mongodb" alt="Databases" />
-</p>
-
-<!-- Other Tools -->
-<h2 align="center"> Other Tools</h2>
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=git,github,jest,postman,figma,framer" alt="Other Tools" />
-</p>
+<h2 align="center">Languages and Tools</h2>
+<table align="center">
+  <tr><td><b>Languages</b></td><td><img src="https://skillicons.dev/icons?i=ts,js,python,go" alt="Languages" /></td></tr>
+  <tr><td><b>Cloud & DevOps</b></td><td><img src="https://skillicons.dev/icons?i=aws,gcp,docker,kubernetes,terraform,jenkins,githubactions,bash,linux" alt="Cloud & DevOps" /></td></tr>
+  <tr><td><b>Backend</b></td><td><img src="https://skillicons.dev/icons?i=nodejs,express,fastapi" alt="Backend" /></td></tr>
+  <tr><td><b>Frontend</b></td><td><img src="https://skillicons.dev/icons?i=react,html,css,sass,bootstrap" alt="Frontend" /></td></tr>
+  <tr><td><b>Databases</b></td><td><img src="https://skillicons.dev/icons?i=postgresql,mysql,mongodb,redis" alt="Databases" /></td></tr>
+  <tr><td><b>Tools</b></td><td><img src="https://skillicons.dev/icons?i=git,github,jest,postman,figma,framer" alt="Tools" /></td></tr>
+</table>
 
 ![](https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif)
 
