@@ -1,0 +1,316 @@
+# github-cluster: animated profile README
+
+Spec for rebuilding the GitHub profile README of **roarceus** as an animated "cluster map": nodes drawn as 3D server racks, live data flowing through cables, and stats panels that update themselves from the GitHub API.
+
+The visual source of truth is `design/reference.html`. Open it in a browser. Match its colors, type, spacing, 3D faces and animation timing. Where this spec and the reference disagree on looks, the reference wins. Where they disagree on data or behavior, this spec wins.
+
+## 1. Goal and constraints
+
+- **Repo.** Everything lives in the existing profile repo `roarceus/roarceus`. Build on a branch named `redesign`. Do not touch `main` until the owner approves.
+- **Images only.** GitHub READMEs render images, not HTML/CSS/JS. All custom visuals are SVG files committed to `assets/`, drawn by a TypeScript generator.
+- **Automatic.** A scheduled GitHub Action runs the generator every 6 hours (and on demand and on push to the config), then commits changed SVGs.
+- **No server.** Do not use any external service at render time. The old self-hosted Vercel cards (trophy, readme-stats, streak, activity graph) are replaced.
+- **Config-driven.** Nothing about the user is hard-coded in the generator. Username and every hand-written string come from `profile.config.yaml`. Another user could fork this and only edit the config.
+- **Animation.** Only CSS animations and SMIL inside the SVG. No JavaScript (GitHub strips it). Every animation stops under `@media (prefers-reduced-motion: reduce)`, which leaves a complete still frame.
+- **Fonts.** SVGs shown as README images cannot load web fonts. Subset Inter (400/600/700) and JetBrains Mono (400/700) to the glyphs actually used and embed them as base64 `@font-face` in each SVG. Both fonts are OFL, which allows embedding.
+- **Theme.** The SVG paints its own dark background, so it looks identical in GitHub light and dark mode.
+- **Accessibility.** Every `<img>` in the README gets real alt text describing the content, including the key numbers.
+
+## 2. Repo layout
+
+```
+roarceus/roarceus
+├── README.md                  # thin: images + link row, written by the generator from a template
+├── profile.config.yaml        # everything hand-edited
+├── assets/                    # generated SVGs (committed by the Action)
+├── images/                    # existing: hand-wave.gif, programming.gif, askTrace-logo.png
+├── design/reference.html      # design reference (this handoff)
+├── scripts/
+│   ├── generate.ts            # entry: fetch → compute → render → write
+│   ├── github/                # GraphQL client + queries
+│   ├── compute/               # stats, grade, streaks, languages, trophies
+│   ├── render/                # one module per panel + shared frame, faces, wires, fonts
+│   └── preview.ts             # renders all SVGs from fixtures, no network
+├── fixtures/                  # recorded API responses for tests and preview
+├── tests/                     # unit tests for every compute/ module
+├── NOTICE.md                  # credits for ported MIT logic (section 9)
+└── .github/workflows/render.yml
+```
+
+Use Node 22+ and TypeScript, with pnpm or npm (owner's choice). Keep runtime dependencies minimal: a YAML parser, a font subsetter, and nothing for SVG (template strings are fine). The owner develops on Windows with PowerShell, so scripts must run there too (no bash-only npm scripts).
+
+## 3. Page structure
+
+The README shows one large animated SVG, the cluster, followed by a row of clickable link buttons. GitHub does not make links inside an image clickable, so links live outside the cluster image.
+
+| Order | Element | File | Clickable |
+|---|---|---|---|
+| 1 | Cluster: header, control plane, racks, featured, metrics, hpa, languages, node conditions, ingress | `assets/cluster.svg` | no |
+| 2 | Link row: one small SVG button per entry in `links`, in config order, then an askTRACE button built from `featured.name` and `featured.url`; same style as the ingress routes | `assets/link-<name>.svg` each wrapped in `<a>` | yes |
+| 3 | Profile view counter (komarev badge, unchanged) | external | no |
+
+The ingress panel inside the cluster still draws the routes visually. The link row is how people actually click.
+
+**Alternative (only if the owner asks):** split the cluster into one SVG per section so the featured panel can be its own link. Test the seams on GitHub first: consecutive README images get a few pixels of gap, which shows as stripes in light mode.
+
+**Size budget.** Keep `cluster.svg` under about 2 MB. The coding GIF is embedded as base64 inside the control plane. If it pushes the file past the budget, downscale it, re-encode it, or replace it with a still frame, and report which. Note that animated GIFs inside SVG animate in Chromium and Firefox but may be still in some browsers.
+
+**Width.** The viewBox is 846 px wide, which matches GitHub's README column on desktop. The README uses `width="100%"` so it scales down on mobile.
+
+## 4. profile.config.yaml
+
+Hand-written content. The generator reads it, validates it (fail with a clear message on missing keys), and never writes it.
+
+```yaml
+username: roarceus
+context: sohan-patil                 # shown in "kubectl config current-context <context>"
+timezone: America/Los_Angeles        # IANA zone; decides which calendar date is "today" (section 6.2)
+greeting: "Hi, I’m Sohan"
+tagline: "DevOps & cloud engineer · full-stack developer · CKA certified · Northeastern University"
+
+images:
+  wave: images/hand-wave.gif
+  coding: images/programming.gif
+
+about:                               # control-plane › configmap/about, one line each
+  - "Working on cloud computing and full-stack development"
+  - "Expanding my expertise in Go and Kubernetes"
+  - "Certified Kubernetes Administrator (CKA)"
+  - "My portfolio runs as a cluster: Running, 0 restarts, hiring Ready"
+  - "Ask me about full-stack and cloud development"
+  - "Fun fact: Rubik’s cubes, Lego and balisongs"
+
+racks:                               # worker nodes, drawn in this order, 3 per row
+  - { name: languages,    pods: [TypeScript, JavaScript, Python, Go] }
+  - { name: cloud-devops, pods: [AWS, GCP, Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, Bash, Linux] }
+  - { name: backend,      pods: [Node.js, Express, FastAPI] }
+  - { name: frontend,     pods: [React, HTML, CSS, Sass, Bootstrap] }
+  - { name: databases,    pods: [PostgreSQL, MySQL, MongoDB, Redis] }
+  - { name: tools,        pods: [Git, GitHub, Jest, Postman, Figma, Framer] }
+
+featured:
+  name: askTRACE Insight Platform
+  deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
+  url: https://github.com/trace-survey-analysis
+  description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."
+  logo: images/askTrace-logo.png
+
+links:                               # ingress routes and the clickable link row
+  - { route: linkedin,  label: LinkedIn,  url: "https://www.linkedin.com/in/sohanpatil98" }
+  - { route: email,     label: Email,     url: "mailto:sohan.patil98@gmail.com" }
+  - { route: portfolio, label: Portfolio, url: "https://sohanpatil.dev" }
+  - { route: resume,    label: Resume,    url: "https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link" }
+
+stats:
+  count_private: true                # include private contributions (needs the PAT, section 8)
+
+languages:
+  hide: [html, java, css, scss, php] # case-insensitive
+  size_weight: 0.3
+  count_weight: 0.7
+  count: 8
+
+trophies:
+  show: earned                       # only earned trophies, in the order of section 6.5
+```
+
+About lines are plain text in the normal text color. Nothing inside the cluster image is styled as a link (the reference shows "portfolio" in link color; don't copy that). The link row is the only place links appear.
+
+Racks layout: racks are placed in config order, 3 per row, left to right, as in the reference. The owner controls placement by reordering `racks`. Pods sit two per row inside a rack. If a pod label is too long for its slot, shrink its font to a 9.5 px floor, then truncate with an ellipsis.
+
+## 5. Data: GitHub GraphQL
+
+Use `https://api.github.com/graphql` with the token from `GH_PROFILE_TOKEN`. Batch the queries, retry rate-limit errors with backoff, and fail the run (without committing) if any required field is missing. Never commit partial or zeroed numbers.
+
+Fetch:
+
+- **User:** `createdAt`, `followers.totalCount`, `organizations.totalCount`, `pullRequests.totalCount`, `openIssues: issues(states: OPEN).totalCount`, `closedIssues: issues(states: CLOSED).totalCount`, `repositoriesContributedTo(first: 1, contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]).totalCount`.
+- **Last-year contributions:** `contributionsCollection { totalCommitContributions restrictedContributionsCount totalPullRequestReviewContributions }`.
+- **Owned repos:** `repositories(ownerAffiliations: OWNER, isFork: false, first: 100)`, paginated, each with `name stargazerCount createdAt languages(first: 10, orderBy: {field: SIZE, direction: DESC}) { edges { size node { name color } } }`. Also fetch `repositories(ownerAffiliations: OWNER).totalCount` (forks included) for the Repositories trophy.
+- **Contribution calendar, every year:** for each calendar year from the year of `createdAt` to now, `contributionsCollection(from:, to:) { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } }`. Merge the days into one ordered map and drop future dates.
+
+## 6. Compute
+
+Put each of these in its own module under `scripts/compute/` with unit tests against fixtures.
+
+### 6.1 Metrics panel
+
+| Label | Value |
+|---|---|
+| contributions | sum of every year's `totalContributions`, formatted `2,052` |
+| current streak | section 6.2, formatted `25d` |
+| longest streak | section 6.2, formatted `131d` |
+| commits (1y) | `totalCommitContributions` + (`restrictedContributionsCount` if `count_private`), shown as `1k` above 999 |
+| pull requests | `pullRequests.totalCount` |
+| issues | open + closed issues |
+| stars | sum of `stargazerCount` over owned repos |
+| contributed to | `repositoriesContributedTo.totalCount` |
+| grade | section 6.3 |
+
+### 6.2 Streaks (ported from github-readme-streak-stats)
+
+Walk the merged daily map in date order. A day with `count > 0` extends the current streak (set its start on the first day). Update the longest streak whenever the current one exceeds it. A zero day resets the current streak, **except today**: if today has no contributions yet, the streak stays alive. Use the calendar dates exactly as the GitHub API returns them; do not re-bucket them into UTC or any other zone. "Today" (for the grace day, the hpa window and dropping future dates) is the current date in the config's `timezone`. The hpa caption reads "streak <start> to <end>, longest <start> to <end>" with lowercase month abbreviations.
+
+### 6.3 Grade (ported from github-readme-stats `calculateRank`)
+
+```
+exponential_cdf(x) = 1 - 2^(-x)
+log_normal_cdf(x)  = x / (1 + x)
+
+rank = 1 - ( 2*exponential_cdf(commits/250)
+           + 3*exponential_cdf(prs/50)
+           + 1*exponential_cdf(issues/25)
+           + 1*exponential_cdf(reviews/2)
+           + 4*log_normal_cdf(stars/50)
+           + 1*log_normal_cdf(followers/10) ) / 12
+
+thresholds = [1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100]
+levels     = ["S", "A+", "A", "A-", "B+", "B", "B-", "C+", "C"]
+grade      = levels[first index where rank*100 <= threshold]
+```
+
+Inputs: commits = commits (1y) as in section 6.1, prs = total PRs, issues = open + closed, reviews = `totalPullRequestReviewContributions`, stars = summed stars, followers = followers. The owner's current card shows **A-**; the fixture test should reproduce it.
+
+### 6.4 Languages (ported from github-readme-stats top-langs)
+
+Across owned non-fork repos, sum the bytes per language and count how many repos use it. Score each language as `size^size_weight * count^count_weight` (0.3 / 0.7 from the config). Drop the hidden languages, sort by score, and keep the top `count`. Bar widths and percentages are each language's score divided by the total of the kept scores. Show percentages to one decimal. Language names are lowercase in the panel.
+
+### 6.5 Trophies (ported from ryo-ma/github-profile-trophy)
+
+There are nine ranked trophies, each on an 8-step ladder. A trophy is earned at the highest rank whose threshold the score meets.
+
+| Trophy | Score | C | B | A | AA | AAA | S | SS | SSS |
+|---|---|---|---|---|---|---|---|---|---|
+| Stars | summed stars | 1 | 10 | 30 | 50 | 100 | 200 | 700 | 2000 |
+| Commits | commits (1y) incl. restricted | 1 | 10 | 100 | 200 | 500 | 1000 | 2000 | 4000 |
+| Followers | followers | 1 | 10 | 20 | 50 | 100 | 200 | 400 | 1000 |
+| Issues | open + closed | 1 | 10 | 20 | 50 | 100 | 200 | 500 | 1000 |
+| PullRequest | total PRs | 1 | 10 | 20 | 50 | 100 | 200 | 500 | 1000 |
+| Repositories | owned repos incl. forks | 1 | 10 | 20 | 30 | 35 | 40 | 45 | 50 |
+| Reviews | review contributions (1y) | 1 | 3 | 8 | 20 | 30 | 45 | 57 | 70 |
+| Experience | floor(days since earliest repo ÷ 100) | 2 | 6 | 11 | 18 | 28 | 40 | 55 | 70 |
+
+Title per rank (C → SSS):
+
+- **Stars:** First Star, Middle Star, You are a Star, High Star, Super Star, Stargazer, High Stargazer, Super Stargazer
+- **Commits:** First Commit, Middle Committer, High Committer, Hyper Committer, Ultra Committer, Super Committer, Deep Committer, God Committer
+- **Followers:** First Friend, Many Friends, Dynamic User, Active User, Famous User, Hyper Celebrity, Ultra Celebrity, Super Celebrity
+- **Issues:** First Issue, Middle Issuer, High Issuer, Hyper Issuer, Ultra Issuer, Super Issuer, Deep Issuer, God Issuer
+- **PullRequest:** First Pull, Middle Puller, High Puller, Hyper Puller, Ultra Puller, Super Puller, Deep Puller, God Puller
+- **Repositories:** First Repository, Middle Repo Creator, High Repo Creator, Hyper Repo Creator, Ultra Repo Creator, Super Repo Creator, Deep Repo Creator, God Repo Creator
+- **Reviews:** New Reviewer, Intermediate Reviewer, Active Reviewer, Hyper Reviewer, Ultra Reviewer, Super Reviewer, Deep Reviewer, God Reviewer
+- **Experience:** Newbie, Junior Dev, Intermediate Dev, Experienced Dev, Expert Dev, Master Dev, Grandmaster, Seasoned Veteran
+
+Secret trophies, each either earned (rank `SECRET`) or not:
+
+| Trophy | Earned when | Title |
+|---|---|---|
+| MultiLanguage | 10+ distinct languages across the top 50 owned repos by stars (top 2 languages per repo) | Rainbow Lang User |
+| LongTimeUser | 10+ whole years since the earliest repo | Village Elder |
+| AllSuperRank | all of Stars, Commits, Followers, Issues, PullRequest, Repositories, Reviews are S, SS or SSS | S Rank Hacker |
+| AncientUser | earliest repo created in or before 2010 | Ancient User |
+| OGUser | earliest repo created in or before 2008 | OG User |
+| Joined2020 | earliest repo created in 2020 | Everything started... |
+| Organizations | 3+ organizations | Jack of all Trades |
+
+"Earliest repo" means the earlier of the account's `createdAt` and the oldest owned repo's `createdAt`, as in the original.
+
+**Display:** show only earned trophies, in this order: MultiLanguage, LongTimeUser, AllSuperRank, AncientUser, OGUser, Joined2020, Organizations, then Commits, PullRequest, Issues, Repositories, Experience, Reviews, Stars, Followers. Within the ranked ones, keep that fixed order (do not sort by rank), so the board doesn't reshuffle between runs.
+
+Expected today (fixture test): MultiLanguage SECRET, LongTimeUser SECRET, Commits S, PullRequest S, Issues AAA, Repositories AAA, Experience AAA, Reviews A, Stars B, Followers C.
+
+**LED colors:** SECRET is purple `#bbaeff` with a soft glow. S, SS and SSS are ember `#ff8a4c` with a pulsing glow. A, AA and AAA are green `#62d977`. B is amber `#f2c14b`. C is muted `#a9bfc6`. The rank label text uses the same color. The panel must grow in height when more trophies are earned; never clip it.
+
+### 6.6 hpa chart
+
+The last 30 days of the merged calendar, including today. Day 1 sits at the left edge and today at the right. Scale to the 30-day max, with a floor of 1 so an empty month still draws.
+
+## 7. Render
+
+Build these from shared helpers: `frame()` (panel with the 3D top and side faces exactly as in the reference), `tab()`, `wire()` (vertical cable with flowing dashes and a packet), `hwire()`, `rack()`.
+
+**Cable alignment:** every cable that crosses from one panel into the next must share one x coordinate on both sides. Compute positions from a single layout object instead of each panel's own width. The reference once had the control-plane drop and the racks' cable trunk 12 px apart, so add a check that every wire endpoint meets its neighbor.
+
+**Palette:**
+
+| Token | Value |
+|---|---|
+| page panel | `#07131b`, dot grid `#10262f` every 18 px |
+| box face | `#0d1f28` |
+| top face | `#1a3d4a` |
+| side face | `#08161d` |
+| border | `#2b4c59` |
+| pod | `#13303c`, pod border `#2b4c59` |
+| text | `#eef5f6` |
+| muted | `#a9bfc6` |
+| accent (ember) | `#ff8a4c` |
+| link and chart line | `#ffb48f` |
+| running green | `#62d977` |
+| language bars | `#55d3a8` |
+| cable | `#3d6372` |
+| floor | `#10262f` |
+
+**Type:**
+
+- **Inter:** headings and prose.
+- **JetBrains Mono:** labels, pods, tabs and all kubectl text.
+- **Sizes:** greeting 48 px/700, tagline 17 px, panel text 15 px, mono labels 11–13 px, rack pod labels 10.5 px.
+
+**Panels and motion:** match the reference for each. In this table, "once" means it runs on image load and "loop" means infinite.
+
+| Panel | Motion |
+|---|---|
+| Header | once: command types (steps per character); greeting reveals with ember caret; tagline fades in |
+| Control plane (ember border) | loop: border heartbeat glow 3.2 s; red "kube-scheduler: live" dot blinks |
+| Racks | loop: packets travel the cables from control plane to each rack, back row via cables threaded between front racks; dashes flow on every cable; pod LEDs flicker on staggered offsets; scanner segment sweeps each rack's ember strip |
+| Wires between panels | loop: dashes plus packets, labelled *rollout*, *metrics scrape*, *egress*; horizontal arrow metrics → hpa |
+| Featured | once: three replicas flip from yellow `ContainerCreating` to green `Running` at 2.2 s, 3.1 s, 4.0 s, with instant swaps (no overlap) |
+| metrics-server | loop: "scraping nodes every 6h" light blinks; faint scan line sweeps. Once: numbers flicker on in sequence. Note the reference says 30m; it must say the real Action interval. |
+| hpa | once: line draws itself (`pathLength=1`), area fades in. Loop: sweep bar crosses; ping ring on today's point |
+| Languages | once: bars grow from zero, staggered. Loop: tip heads blink |
+| Node conditions | once: power-on test lights LEDs top to bottom. Loop: glows on SECRET and S-tier |
+| Ingress | loop: packets flow along each route; port LEDs blink. "requests served" is removed from the SVG (the real counter is the komarev badge below) |
+
+**Reduced motion:** a still frame where everything is in its final state. All replicas Running, chart fully drawn, bars full, every LED lit, no packets.
+
+**Alt text for `cluster.svg`:** generated from data, for example: "Kubernetes-style cluster map for roarceus: 6 nodes of skills; featured askTRACE; 2,052 contributions, 25-day streak (longest 131), 230 PRs, 159 issues, 10 stars, grade A-; top languages TypeScript 40%, Python 33%…; trophies: …".
+
+## 8. GitHub Action
+
+`.github/workflows/render.yml`:
+
+- **Triggers:** `schedule` (`17 */6 * * *`), `workflow_dispatch`, and `push` to `profile.config.yaml`, `scripts/**` or `images/**`.
+- **Concurrency:** use a concurrency group and cancel in-progress runs.
+- **Permissions:** `contents: write`.
+- **Steps:** checkout → setup Node 22 → install → `generate` with `GH_PROFILE_TOKEN: ${{ secrets.GH_PROFILE_TOKEN }}` → commit `assets/` and `README.md` only if changed, as `github-actions[bot]`, message `chore(profile): refresh cluster [skip ci]`.
+- **Branch:** while developing, the workflow runs on `redesign` only.
+- **Commits:** bot commits do not count toward the owner's contribution graph or streak.
+
+**Token setup** (document this in the repo README for the owner): create a classic personal access token with the `read:user` scope and store it as the repo secret `GH_PROFILE_TOKEN`. If `restrictedContributionsCount` comes back 0 while private contributions are enabled, add the `repo` scope. Optionally add `read:org` so `organizations.totalCount` includes private org memberships (it affects the Organizations trophy). The built-in `GITHUB_TOKEN` cannot see private contributions.
+
+## 9. Credits (NOTICE.md)
+
+Logic is ported from these MIT-licensed projects. Keep their copyright lines:
+
+- ryo-ma/github-profile-trophy: trophy rules and titles. Copyright (c) 2020 ryo-ma.
+- anuraghazra/github-readme-stats: rank formula and language weighting.
+- DenverCoder1/github-readme-streak-stats: streak rules.
+
+## 10. Build order
+
+1. **Scaffold.** Config loader and validation, GraphQL client, fixture recording (`--record` saves raw responses to `fixtures/`).
+2. **Compute modules with tests.** The fixture tests must reproduce today's card values: grade A-, the trophy list in 6.5, and the language order TypeScript, Python, JavaScript, HCL, Go, Astro, Dockerfile, Shell.
+3. **Shared render helpers and the font subsetting pipeline.**
+4. **Panels one at a time,** checking each against `design/reference.html` by rendering both side by side in a browser.
+5. **README template and link buttons.**
+6. **The Action,** first on `redesign` with `workflow_dispatch`.
+7. **Size, light mode and mobile check.** Open the branch README on github.com in light mode, in dark mode, and at phone width. Report the `cluster.svg` size.
+
+## 11. Definition of done
+
+- `npm run generate` (or pnpm) works locally on Windows with a token, and `npm run preview` works with no network.
+- All compute tests pass, and the fixture values match the owner's current cards.
+- The branch README on github.com matches the reference in light and dark mode, animations play, and reduced motion shows the still frame.
+- The Action runs green on `redesign`, commits only when numbers change, and never commits on a failed fetch.
+- `profile.config.yaml` is the only file the owner needs to edit to change content.
+- Nothing is merged to `main` without the owner's go-ahead.
