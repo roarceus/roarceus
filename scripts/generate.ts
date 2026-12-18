@@ -7,7 +7,8 @@ import { createClient } from "./github/client.ts";
 import { fetchRaw, redactForFixture } from "./github/fetch.ts";
 import { parseRaw } from "./github/parse.ts";
 import { saveFixture, FIXTURE_PATH } from "./fixtures.ts";
-import { summarize } from "./summary.ts";
+import { summarize, summarizeStats } from "./summary.ts";
+import { computeStats } from "./compute/index.ts";
 
 async function main() {
   const record = process.argv.includes("--record");
@@ -19,7 +20,9 @@ async function main() {
 
   // Parse before recording: a fixture must never hold a response that fails validation.
   const data = parseRaw(raw);
+  const stats = computeStats(data, config, new Date(raw.recordedAt));
   console.log(summarize(data));
+  console.log(summarizeStats(stats));
 
   if (record) {
     saveFixture(redactForFixture(raw));

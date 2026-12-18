@@ -1,4 +1,16 @@
 import type { GitHubData } from "./github/parse.ts";
+import type { Stats } from "./compute/index.ts";
+
+/** Human-readable dump of the computed panel values. */
+export function summarizeStats(s: Stats): string {
+  return [
+    `metrics           ${s.metrics.map((m) => `${m.label} ${m.value}`).join(" · ")}`,
+    `streaks           ${s.streakCaption}`,
+    `languages         ${s.languages.map((l) => `${l.name.toLowerCase()} ${l.percent.toFixed(1)}%`).join(", ")}`,
+    `trophies          ${s.trophies.map((t) => `${t.id} ${t.rank}`).join(", ")}`,
+    `hpa (30d)         max ${s.hpa.max}: ${s.hpa.days.map((d) => d.count).join(" ")}`,
+  ].join("\n");
+}
 
 /** Human-readable dump of the fetched data, for checking a run by eye. */
 export function summarize(d: GitHubData): string {
