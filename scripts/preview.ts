@@ -12,8 +12,8 @@ try {
   const raw = loadFixture();
   const stats = computeStats(parseRaw(raw), config, new Date(raw.recordedAt));
   console.log(summarizeStats(stats));
-  const out = await renderAll(config, stats, "preview");
-  for (const f of out.files) console.log(`wrote ${f.path} (${(f.bytes / 1024).toFixed(0)} KB)`);
+  const out = await renderAll(config, stats, { assetsDir: "preview/assets", readmePath: "preview/README.md" });
+  for (const f of out.files) console.log(`wrote ${f.path} (${(f.bytes / 1024).toFixed(1)} KB)`);
   console.log(`alt: ${out.alt}`);
 } catch (err) {
   console.error(`✖ ${(err as Error).stack ?? err}`);
