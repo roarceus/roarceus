@@ -10,6 +10,7 @@ import { saveFixture, FIXTURE_PATH } from "./fixtures.ts";
 import { summarize, summarizeStats } from "./summary.ts";
 import { computeStats } from "./compute/index.ts";
 import { renderAll } from "./render/index.ts";
+import { resolveViews } from "./views.ts";
 
 async function main() {
   const record = process.argv.includes("--record");
@@ -30,8 +31,12 @@ async function main() {
     console.log(`\nRecorded raw responses to ${FIXTURE_PATH}`);
   }
 
+  // Views are best-effort: a komarev outage falls back to the last rendered count, never blocks the run.
+  const { views, source } = await resolveViews(config.username, "README.md");
+  console.log(`requests served   ${views ?? "unknown"} (${source})`);
+
   // Only reached when fetch, validation and compute all succeeded: never writes partial numbers.
-  const out = await renderAll(config, stats, { assetsDir: "assets", readmePath: "README.md" });
+  const out = await renderAll(config, stats, { assetsDir: "assets", readmePath: "README.md", views });
   for (const f of out.files) console.log(`wrote ${f.path} (${(f.bytes / 1024).toFixed(0)} KB)`);
   for (const f of out.removed) console.log(`removed ${f} (no longer generated)`);
   console.log(`cluster: ${(out.clusterBytes / 1024).toFixed(0)} KB across ${out.files.length - 1} slices`);

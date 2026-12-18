@@ -8,6 +8,8 @@ export interface RenderContext {
   images: { wave: string; coding: string; logo: string };
   /** How often the Action refreshes, e.g. "6h", shown in metrics-server. */
   refreshLabel: string;
+  /** Profile views (komarev), shown as "requests served" in the ingress panel; omitted when unknown. */
+  views?: number;
 }
 
 /** A panel measured before placement: its natural height, and a renderer for its final box. */

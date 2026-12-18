@@ -1,6 +1,6 @@
 # Profile cluster: setup and maintenance
 
-`README.md` is generated. Edit `profile.config.yaml` for content and `README.template.md` for layout. The GitHub Action re-renders every 6 hours and commits `assets/` and `README.md` when they change.
+`README.md` is generated. Edit `profile.config.yaml` for content and `README.template.md` for layout. The GitHub Action re-renders every hour and commits `assets/` and `README.md` when they change.
 
 ## Token
 
@@ -31,11 +31,13 @@ The built-in `GITHUB_TOKEN` cannot see private contributions, so it isn't used f
 | `npm test` | Unit and fixture tests. |
 | `npm run prep-images` | Downscale `images/` sources into `images/optimized/` (keeps the cluster slices under 2 MB together). |
 
+**Views ("requests served").** The README loads komarev's invisible counter pixel, which counts each profile view. Each render reads the total and draws it in the ingress panel, so the number there is at most an hour old. Reading never adds a view. If komarev is down, the run keeps the last count. `npm run preview` shows the count from the committed `README.md`.
+
 If you re-record the fixture, the fixture tests' expected numbers move with your real data; update them deliberately.
 
 ## When it runs
 
-The workflow renders on `main` only: every 6 hours on a schedule, by hand from the Actions tab ("Run workflow"), and on pushes to `main` that change the config, template, scripts, images or the workflow itself. Runs on any other branch are skipped, so they never commit there.
+The workflow renders on `main` only: every hour on a schedule (GitHub may start it some minutes late), by hand from the Actions tab ("Run workflow"), and on pushes to `main` that change the config, template, scripts, images or the workflow itself. Runs on any other branch are skipped, so they never commit there.
 
 To try changes on a branch first, run `npm run preview` (no token, no network) or `npm run generate` locally, and look at `README.md` on the branch after pushing.
 

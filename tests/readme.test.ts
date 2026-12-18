@@ -34,8 +34,10 @@ describe("README", () => {
     assert.doesNotMatch(md, /assets\/link-/);
   });
 
-  test("keeps the view counter, restyled to match", () => {
-    assert.match(md, /komarev\.com\/ghpvc\/\?username=roarceus&label=requests\+served&color=ff8a4c&style=flat-square&abbreviated=true/);
+  test("counts views with komarev's invisible pixel, floated, instead of a visible badge", () => {
+    assert.match(md, /<img src="https:\/\/komarev\.com\/ghpvc\/\?username=roarceus&amp;style=pixel" width="1" height="1" align="left" alt="">/);
+    assert.equal(md.match(/komarev\.com/g)?.length, 1);
+    assert.doesNotMatch(md, /\n\s*\n\s*<img src="https:\/\/komarev/, "a blank line would end the HTML block");
   });
 
   test("unknown placeholders fail loudly", () => {

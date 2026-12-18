@@ -8,7 +8,7 @@ The visual source of truth is `design/reference.html`. Open it in a browser. Mat
 
 - **Repo.** Everything lives in the existing profile repo `roarceus/roarceus`. Build on a branch named `redesign`. Do not touch `main` until the owner approves.
 - **Images only.** GitHub READMEs render images, not HTML/CSS/JS. All custom visuals are SVG files committed to `assets/`, drawn by a TypeScript generator.
-- **Automatic.** A scheduled GitHub Action runs the generator every 6 hours (and on demand and on push to the config), then commits changed SVGs.
+- **Automatic.** A scheduled GitHub Action runs the generator every hour (and on demand and on push to the config), then commits changed SVGs.
 - **No server.** Do not use any external service at render time. The old self-hosted Vercel cards (trophy, readme-stats, streak, activity graph) are replaced.
 - **Config-driven.** Nothing about the user is hard-coded in the generator. Username and every hand-written string come from `profile.config.yaml`. Another user could fork this and only edit the config.
 - **Animation.** Only CSS animations and SMIL inside the SVG. No JavaScript (GitHub strips it). Every animation stops under `@media (prefers-reduced-motion: reduce)`, which leaves a complete still frame.
@@ -41,7 +41,7 @@ Use Node 22+ and TypeScript, with pnpm or npm (owner's choice). Keep runtime dep
 
 ## 3. Page structure
 
-The README shows the cluster as one picture, followed by the view counter. GitHub does not make links inside an image clickable, so the cluster is cut into horizontal slices, each its own SVG, stacked in the README. A slice can be wrapped in one link. There is no separate link row.
+The README shows the cluster as one picture, followed by an invisible view counter. GitHub does not make links inside an image clickable, so the cluster is cut into horizontal slices, each its own SVG, stacked in the README. A slice can be wrapped in one link. There is no separate link row.
 
 | Order | Slice | File | Link |
 |---|---|---|---|
@@ -54,7 +54,9 @@ The README shows the cluster as one picture, followed by the view counter. GitHu
 | 7 | Ingress title | `assets/cluster-07-ingress.svg` | none |
 | 8… | One per entry in `links`, in config order: that route's row | `assets/cluster-NN-route-<route>.svg` | the link's `url` |
 | last | Bottom of the ingress panel and the cluster | `assets/cluster-NN-footer.svg` | none |
-| after | Profile view counter: komarev badge, `label=requests served`, `color=ff8a4c`, `style=flat-square` | external | none |
+| after | View counter: komarev's invisible `style=pixel` image, 1×1 and floated like the slices | external | none |
+
+**Requests served.** The ingress panel shows the profile view count as "requests served: N" under the port LEDs, as in the reference. Komarev counts a view only for requests from GitHub's image proxy (user agent `github-camo`), so every profile view is counted as it happens by the pixel, and the generator reads the exact total (no `abbreviated`) without adding one. The panel's number is as fresh as the last render (an hour at most). If komarev can't be reached, the run uses the count the README was last rendered with (read back from the ingress slice's alt text) and goes on; on a first run with no earlier count the line is left out. The line sits level with the last route row, so it falls inside that row's slice and its link.
 
 **How the slices are built.** Every slice is a viewBox crop of the same drawing. It contains the pieces that overlap its band, the full-height background (so the rounded corners land on the first and last slices only), and a font subset of only the glyphs it uses. Cuts fall in the gaps just above each panel's top face, and halfway between ingress rows. A layout check fails the run if the bands do not tile the full height with whole-pixel, gap-free cuts.
 
@@ -274,11 +276,11 @@ Build these from shared helpers: `frame()` (panel with the 3D top and side faces
 | Racks | loop: packets travel the cables from control plane to each rack, back row via cables threaded between front racks; dashes flow on every cable; pod LEDs flicker on staggered offsets; scanner segment sweeps each rack's ember strip |
 | Wires between panels | loop: dashes plus packets, labelled *rollout*, *metrics scrape*, *egress*; horizontal arrow metrics → hpa |
 | Featured | once: three replicas flip from yellow `ContainerCreating` to green `Running` at 2.2 s, 3.1 s, 4.0 s, with instant swaps (no overlap) |
-| metrics-server | loop: "scraping nodes every 6h" light blinks; faint scan line sweeps. Once: numbers flicker on in sequence. Note the reference says 30m; it must say the real Action interval. |
+| metrics-server | loop: "scraping nodes every 1h" light blinks; faint scan line sweeps. Once: numbers flicker on in sequence. Note the reference says 30m; it must say the real Action interval. |
 | hpa | once: line draws itself (`pathLength=1`), area fades in. Loop: sweep bar crosses; ping ring on today's point |
 | Languages | once: bars grow from zero, staggered. Loop: tip heads blink |
 | Node conditions | once: power-on test lights LEDs top to bottom. Loop: glows on SECRET and S-tier |
-| Ingress | loop: packets flow along each route; port LEDs blink. "requests served" is removed from the SVG (the real counter is the komarev badge below) |
+| Ingress | loop: packets flow along each route; port LEDs blink. "requests served: N" is static text (section 3) |
 
 **Reduced motion:** a still frame where everything is in its final state. All replicas Running, chart fully drawn, bars full, every LED lit, no packets.
 
@@ -288,7 +290,8 @@ Build these from shared helpers: `frame()` (panel with the 3D top and side faces
 
 `.github/workflows/render.yml`:
 
-- **Triggers:** `schedule` (`17 */6 * * *`), `workflow_dispatch`, and `push` to `profile.config.yaml`, `scripts/**` or `images/**`.
+- **Triggers:** `schedule` (`17 * * * *`, hourly, owner's choice; originally every 6 hours), `workflow_dispatch`, and `push` to `profile.config.yaml`, `scripts/**` or `images/**`.
+- **Small refreshes:** every font subset that draws any digit also includes all ten digits and `,` `.` `%`, so a changed number leaves the embedded fonts byte-identical and a refresh commit differs from the last only in the numbers' text.
 - **Concurrency:** use a concurrency group and cancel in-progress runs.
 - **Permissions:** `contents: write`.
 - **Steps:** checkout → setup Node 22 → install → `generate` with `GH_PROFILE_TOKEN: ${{ secrets.GH_PROFILE_TOKEN }}` → commit `assets/` and `README.md` only if changed, as `github-actions[bot]`, message `chore(profile): refresh cluster [skip ci]`.

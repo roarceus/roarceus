@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import type { Config } from "../config.ts";
 import { esc } from "./text.ts";
+import { pixelUrl } from "../views.ts";
 
 export const TEMPLATE_PATH = "README.template.md";
 
@@ -33,6 +34,8 @@ export function renderReadme(config: Config, slices: SliceRef[], template = read
   const values: Record<string, string> = {
     cluster: clusterBlock(slices),
     username: encodeURIComponent(config.username),
+    // Invisible komarev pixel, floated like the slices so it adds no line below them.
+    counter: `<img src="${esc(pixelUrl(config.username))}" width="1" height="1" align="left" alt="">`,
   };
   return template.replace(/\{\{(\w+)\}\}/g, (m, k: string) => {
     const v = values[k];

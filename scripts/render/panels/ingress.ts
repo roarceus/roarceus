@@ -2,14 +2,16 @@
 // Each route row becomes its own README slice wrapped in that route's link.
 import type { Panel, RenderContext } from "../context.ts";
 import { C } from "../theme.ts";
-import { baseline, r, text } from "../text.ts";
+import { baseline, measure, r, text } from "../text.ts";
 import { content, frame, frameHeight, packet, tab } from "../shapes.ts";
+import { formatThousands } from "../../compute/format.ts";
 
 export const INGRESS_ROW_H = 18;
 export const INGRESS_ROW_GAP = 6;
 const ROW_H = INGRESS_ROW_H;
 const ROW_GAP = INGRESS_ROW_GAP;
 const LEDS = 8;
+const SERVED_H = 16; // the "requests served" line
 
 export function ingress(ctx: RenderContext): Panel {
   const links = ctx.config.links;
@@ -38,11 +40,17 @@ export function ingress(ctx: RenderContext): Panel {
         );
         out.push(text(l.label, { ...mono13, x: c.x + 150, y: base, fill: C.link }));
       });
-      // Port LEDs, bottom-right.
+      // Bottom-right column, as in the reference: port LEDs, 8 px gap, then "requests served: N"
+      // (12 px mono on a 16 px line), the column aligned to the bottom of the route rows.
+      const mono12 = { family: "mono" as const, size: 12 };
       const ledsW = LEDS * 10 + (LEDS - 1) * 4;
-      const ly = c.y + contentH - 6;
+      const ly = c.y + contentH - SERVED_H - 8 - 6;
       for (let i = 0; i < LEDS; i++) {
         out.push(`<rect class="led" style="animation-delay:${(0.43 * i).toFixed(2)}s" x="${r(c.x + c.w - ledsW + i * 14)}" y="${r(ly)}" width="10" height="6" rx="1" fill="${C.green}"/>`);
+      }
+      if (ctx.views !== undefined) {
+        const served = `requests served: ${formatThousands(ctx.views)}`;
+        out.push(text(served, { ...mono12, x: c.x + c.w - measure(served, mono12), y: baseline(c.y + contentH - SERVED_H, SERVED_H, mono12), fill: C.muted }));
       }
       return { svg: `<g aria-label="ingress/contact">${out.join("")}</g>` };
     },
