@@ -28,7 +28,7 @@ export function metricsAlt(s: Stats): string {
   return (
     `${formatThousands(t.contributions)} contributions, ${s.streaks.current.length}-day streak (longest ${s.streaks.longest.length}), ` +
     `${formatThousands(t.commits)} commits in the last year, ${formatThousands(t.pullRequests)} pull requests, ` +
-    `${formatThousands(t.issues)} issues, ${formatThousands(t.stars)} stars, contributed to ${formatThousands(t.contributedTo)}, grade ${s.grade.level}. ` +
+    `${formatThousands(t.issues)} issues, ${formatThousands(t.stars)} stars, contributed to ${formatThousands(t.contributedTo)} other people's repositories, grade ${s.grade.level}. ` +
     `Contributions per day over the last 30 days; ${s.streakCaption}.`
   );
 }

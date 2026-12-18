@@ -27,7 +27,7 @@ test("metrics panel", () => {
       "pull requests": "231",
       issues: "160",
       stars: "10",
-      "contributed to": "2",
+      "external repos": "2",
       grade: "A-",
     },
   );

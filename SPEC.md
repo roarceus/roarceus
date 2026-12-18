@@ -153,7 +153,7 @@ Put each of these in its own module under `scripts/compute/` with unit tests aga
 | pull requests | `pullRequests.totalCount` |
 | issues | open + closed issues |
 | stars | sum of `stargazerCount` over owned repos |
-| contributed to | `repositoriesContributedTo.totalCount` |
+| external repos | `repositoriesContributedTo.totalCount`: other people's repos contributed to in the last year (GitHub excludes your own). The reference's label "contributed to" read as unfinished. |
 | grade | section 6.3 |
 
 ### 6.2 Streaks (ported from github-readme-streak-stats)

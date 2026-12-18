@@ -55,7 +55,8 @@ export function computeStats(data: GitHubData, config: Config, now: Date): Stats
     { label: "pull requests", value: formatThousands(data.pullRequests) },
     { label: "issues", value: formatThousands(issues) },
     { label: "stars", value: formatThousands(stars) },
-    { label: "contributed to", value: formatThousands(data.contributedTo) },
+    // Other people's repos contributed to in the last year (GitHub excludes your own).
+    { label: "external repos", value: formatThousands(data.contributedTo) },
     { label: "grade", value: grade.level },
   ];
 
