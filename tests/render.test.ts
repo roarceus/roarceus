@@ -22,6 +22,7 @@ const ctx = {
   stats,
   images: { wave: dataUri(config.images.wave), coding: dataUri(config.images.coding), logo: dataUri(config.featured.logo) },
   refreshLabel: "6h",
+  views: 2057,
 };
 const result = await renderCluster(ctx);
 const byName = (n: string) => result.slices.find((s) => s.name === n)!;
@@ -108,6 +109,23 @@ describe("cluster slices", () => {
   test("shows the real refresh interval; nothing is underlined", () => {
     assert.match(all, /scraping nodes every 6h/);
     assert.doesNotMatch(all, /text-decoration/);
+  });
+});
+
+describe("requests served", () => {
+  test("drawn bottom-right in the ingress panel, under the LEDs, with alt text", () => {
+    assert.match(all, />requests served: 2,057</);
+    assert.equal(byName("ingress").alt, "ingress/contact. 2,057 requests served.");
+    const led = Number(all.match(/<rect class="led"[^>]* y="([\d.]+)"/)?.[1]);
+    const line = Number(all.match(/y="([\d.]+)"[^>]*>requests served/)?.[1]);
+    assert.ok(led < line, `LEDs (y=${led}) should sit above the count (baseline y=${line})`);
+  });
+
+  test("left out when the count is unknown", async () => {
+    const none = await renderCluster({ ...ctx, views: undefined });
+    const svg = none.slices.map((s) => s.svg).join("");
+    assert.doesNotMatch(svg, /requests served/);
+    assert.equal(none.slices.find((s) => s.name === "ingress")!.alt, "ingress/contact");
   });
 });
 

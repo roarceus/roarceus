@@ -27,6 +27,7 @@ export function refreshLabel(workflowPath = WORKFLOW_PATH): string {
 export interface RenderTargets {
   assetsDir: string; // e.g. "assets"
   readmePath: string; // e.g. "README.md"; the README refers to assets/ relative to itself
+  views?: number; // profile views for "requests served"; the line is left out when unknown
 }
 
 export interface RenderOutput {
@@ -50,6 +51,7 @@ export async function renderAll(config: Config, stats: Stats, targets: RenderTar
       logo: dataUri(config.featured.logo),
     },
     refreshLabel: refreshLabel(),
+    views: targets.views,
   };
   const cluster = await renderCluster(ctx);
   const refs: SliceRef[] = cluster.slices.map((s, i) => ({

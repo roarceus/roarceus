@@ -6,14 +6,11 @@
   <a href="https://github.com/trace-survey-analysis"><img src="assets/cluster-04-featured.svg" width="100%" align="left" alt="Featured project: askTRACE Insight Platform. AI-powered analysis of TRACE course surveys, helping students understand course feedback. Opens https://github.com/trace-survey-analysis."></a>
   <img src="assets/cluster-05-metrics.svg" width="100%" align="left" alt="2,069 contributions, 25-day streak (longest 131), 1,063 commits in the last year, 232 pull requests, 160 issues, 10 stars, contributed to 2 other people's repositories, grade A-. Contributions per day over the last 30 days; streak nov 24 to dec 18, longest jan 21 to may 31.">
   <img src="assets/cluster-06-languages.svg" width="100%" align="left" alt="Top languages: JavaScript 33.5%, Python 32.4%, TypeScript 19.8%, Go 4.2%, Astro 3.1%, Dockerfile 3.0%, HCL 2.8%, Shell 1.3%. Trophies: Rainbow Lang User (SECRET), Village Elder (SECRET), Super Committer (S), Super Puller (S), Ultra Issuer (AAA), Ultra Repo Creator (AAA), Expert Dev (AAA), Active Reviewer (A), Middle Star (B), First Friend (C).">
-  <img src="assets/cluster-07-ingress.svg" width="100%" align="left" alt="ingress/contact">
+  <img src="assets/cluster-07-ingress.svg" width="100%" align="left" alt="ingress/contact. 2,057 requests served.">
   <a href="https://www.linkedin.com/in/sohanpatil98"><img src="assets/cluster-08-route-linkedin.svg" width="100%" align="left" alt="LinkedIn"></a>
   <a href="mailto:sohan.patil98@gmail.com"><img src="assets/cluster-09-route-email.svg" width="100%" align="left" alt="Email"></a>
   <a href="https://sohanpatil.dev"><img src="assets/cluster-10-route-portfolio.svg" width="100%" align="left" alt="Portfolio"></a>
   <a href="https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link"><img src="assets/cluster-11-route-resume.svg" width="100%" align="left" alt="Resume"></a>
   <img src="assets/cluster-12-footer.svg" width="100%" align="left" alt="">
-</p>
-
-<p align="center">
-  <img src="https://komarev.com/ghpvc/?username=roarceus&label=requests+served&color=ff8a4c&style=flat-square&abbreviated=true" alt="Profile views">
+  <img src="https://komarev.com/ghpvc/?username=roarceus&amp;style=pixel" width="1" height="1" align="left" alt="">
 </p>

@@ -31,6 +31,8 @@ The built-in `GITHUB_TOKEN` cannot see private contributions, so it isn't used f
 | `npm test` | Unit and fixture tests. |
 | `npm run prep-images` | Downscale `images/` sources into `images/optimized/` (keeps the cluster slices under 2 MB together). |
 
+**Views ("requests served").** The README loads komarev's invisible counter pixel, which counts each profile view. Each render reads the total and draws it in the ingress panel, so the number there is at most 6 hours old. Reading never adds a view. If komarev is down, the run keeps the last count. `npm run preview` shows the count from the committed `README.md`.
+
 If you re-record the fixture, the fixture tests' expected numbers move with your real data; update them deliberately.
 
 ## When it runs

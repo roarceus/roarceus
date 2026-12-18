@@ -41,7 +41,7 @@ Use Node 22+ and TypeScript, with pnpm or npm (owner's choice). Keep runtime dep
 
 ## 3. Page structure
 
-The README shows the cluster as one picture, followed by the view counter. GitHub does not make links inside an image clickable, so the cluster is cut into horizontal slices, each its own SVG, stacked in the README. A slice can be wrapped in one link. There is no separate link row.
+The README shows the cluster as one picture, followed by an invisible view counter. GitHub does not make links inside an image clickable, so the cluster is cut into horizontal slices, each its own SVG, stacked in the README. A slice can be wrapped in one link. There is no separate link row.
 
 | Order | Slice | File | Link |
 |---|---|---|---|
@@ -54,7 +54,9 @@ The README shows the cluster as one picture, followed by the view counter. GitHu
 | 7 | Ingress title | `assets/cluster-07-ingress.svg` | none |
 | 8… | One per entry in `links`, in config order: that route's row | `assets/cluster-NN-route-<route>.svg` | the link's `url` |
 | last | Bottom of the ingress panel and the cluster | `assets/cluster-NN-footer.svg` | none |
-| after | Profile view counter: komarev badge, `label=requests served`, `color=ff8a4c`, `style=flat-square` | external | none |
+| after | View counter: komarev's invisible `style=pixel` image, 1×1 and floated like the slices | external | none |
+
+**Requests served.** The ingress panel shows the profile view count as "requests served: N" under the port LEDs, as in the reference. Komarev counts a view only for requests from GitHub's image proxy (user agent `github-camo`), so every profile view is counted as it happens by the pixel, and the generator reads the exact total (no `abbreviated`) without adding one. The panel's number is as fresh as the last render (6 hours at most). If komarev can't be reached, the run uses the count the README was last rendered with (read back from the ingress slice's alt text) and goes on; on a first run with no earlier count the line is left out. The line sits level with the last route row, so it falls inside that row's slice and its link.
 
 **How the slices are built.** Every slice is a viewBox crop of the same drawing. It contains the pieces that overlap its band, the full-height background (so the rounded corners land on the first and last slices only), and a font subset of only the glyphs it uses. Cuts fall in the gaps just above each panel's top face, and halfway between ingress rows. A layout check fails the run if the bands do not tile the full height with whole-pixel, gap-free cuts.
 
@@ -278,7 +280,7 @@ Build these from shared helpers: `frame()` (panel with the 3D top and side faces
 | hpa | once: line draws itself (`pathLength=1`), area fades in. Loop: sweep bar crosses; ping ring on today's point |
 | Languages | once: bars grow from zero, staggered. Loop: tip heads blink |
 | Node conditions | once: power-on test lights LEDs top to bottom. Loop: glows on SECRET and S-tier |
-| Ingress | loop: packets flow along each route; port LEDs blink. "requests served" is removed from the SVG (the real counter is the komarev badge below) |
+| Ingress | loop: packets flow along each route; port LEDs blink. "requests served: N" is static text (section 3) |
 
 **Reduced motion:** a still frame where everything is in its final state. All replicas Running, chart fully drawn, bars full, every LED lit, no packets.
 

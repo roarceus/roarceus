@@ -20,6 +20,7 @@ import { languages } from "./panels/languages.ts";
 import { conditions } from "./panels/conditions.ts";
 import { ingress, INGRESS_ROW_GAP, INGRESS_ROW_H } from "./panels/ingress.ts";
 import * as alt from "./alt.ts";
+import { viewsAlt } from "../views.ts";
 
 export const LAYOUT = {
   width: 846,
@@ -196,7 +197,7 @@ export async function renderCluster(ctx: RenderContext): Promise<ClusterResult> 
     { name: "featured", y0: cut(ftTop - L.faceRise), y1: cut(row1Top - L.faceRise), href: config.featured.url, alt: alt.featuredAlt(config) },
     { name: "metrics", y0: cut(row1Top - L.faceRise), y1: cut(row2Top - L.faceRise), alt: alt.metricsAlt(stats) },
     { name: "languages", y0: cut(row2Top - L.faceRise), y1: cut(igTop - L.faceRise), alt: alt.languagesAlt(stats) },
-    { name: "ingress", y0: cut(igTop - L.faceRise), y1: cut(rowsTop - half), alt: "ingress/contact" },
+    { name: "ingress", y0: cut(igTop - L.faceRise), y1: cut(rowsTop - half), alt: ctx.views === undefined ? "ingress/contact" : `ingress/contact. ${viewsAlt(ctx.views)}.` },
     ...config.links.map((l, i) => ({
       name: `route-${l.route}`,
       y0: cut(rowsTop + i * pitch - half),
