@@ -1,0 +1,48 @@
+// ingress/contact: each link drawn as a route with packets flowing to it, port LEDs blinking.
+// Not clickable (GitHub ignores links in images); the link row under the image is.
+import type { Panel, RenderContext } from "../context.ts";
+import { C } from "../theme.ts";
+import { baseline, r, text } from "../text.ts";
+import { content, frame, frameHeight, packet, tab } from "../shapes.ts";
+
+const ROW_H = 18;
+const ROW_GAP = 6;
+const LEDS = 8;
+
+export function ingress(ctx: RenderContext): Panel {
+  const links = ctx.config.links;
+  const contentH = links.length * ROW_H + (links.length - 1) * ROW_GAP;
+  return {
+    h: frameHeight(contentH),
+    render(x, y, w, h) {
+      const box = { x, y, w, h };
+      const c = content(box);
+      const mono13 = { family: "mono" as const, size: 13 };
+      const out: string[] = [frame(box), tab(box, "ingress/contact")];
+      links.forEach((l, i) => {
+        const ry = c.y + i * (ROW_H + ROW_GAP);
+        const base = baseline(ry, ROW_H, mono13);
+        const ay = ry + ROW_H / 2;
+        const ax = c.x + 120;
+        const d = `M${r(ax)},${r(ay)} H${r(ax + 20)}`;
+        out.push(text(`/${l.route}`, { ...mono13, x: c.x, y: base, fill: C.muted }));
+        out.push(
+          `<g aria-hidden="true">` +
+            `<line x1="${r(ax)}" y1="${r(ay)}" x2="${r(ax + 20)}" y2="${r(ay)}" stroke="${C.cable}" stroke-width="1.5"/>` +
+            `<line class="flow" x1="${r(ax)}" y1="${r(ay)}" x2="${r(ax + 20)}" y2="${r(ay)}" stroke="${C.ember}" stroke-width="1.5" stroke-dasharray="2 6"/>` +
+            `<path d="M${r(ax + 18)} ${r(ay - 4)} L${r(ax + 24)} ${r(ay)} L${r(ax + 18)} ${r(ay + 4)}" fill="none" stroke="${C.cable}" stroke-width="1.5"/>` +
+            packet(d, 1.2, -0.3 * i, 1.8) +
+            `</g>`,
+        );
+        out.push(text(l.label, { ...mono13, x: c.x + 150, y: base, fill: C.link }));
+      });
+      // Port LEDs, bottom-right.
+      const ledsW = LEDS * 10 + (LEDS - 1) * 4;
+      const ly = c.y + contentH - 6;
+      for (let i = 0; i < LEDS; i++) {
+        out.push(`<rect class="led" style="animation-delay:${(0.43 * i).toFixed(2)}s" x="${r(c.x + c.w - ledsW + i * 14)}" y="${r(ly)}" width="10" height="6" rx="1" fill="${C.green}"/>`);
+      }
+      return { svg: `<g aria-label="ingress/contact">${out.join("")}</g>` };
+    },
+  };
+}

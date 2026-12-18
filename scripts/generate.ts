@@ -1,4 +1,4 @@
-// Entry point: fetch → compute → render → write. (Stage 1: fetch, validate, optionally record.)
+// Entry point: fetch → compute → render → write.
 //   npm run generate          live run
 //   npm run record            live run + save raw responses to fixtures/github.json
 import { loadConfig } from "./config.ts";
@@ -9,6 +9,7 @@ import { parseRaw } from "./github/parse.ts";
 import { saveFixture, FIXTURE_PATH } from "./fixtures.ts";
 import { summarize, summarizeStats } from "./summary.ts";
 import { computeStats } from "./compute/index.ts";
+import { renderAll } from "./render/index.ts";
 
 async function main() {
   const record = process.argv.includes("--record");
@@ -28,6 +29,10 @@ async function main() {
     saveFixture(redactForFixture(raw));
     console.log(`\nRecorded raw responses to ${FIXTURE_PATH}`);
   }
+
+  // Only reached when fetch, validation and compute all succeeded: never writes partial numbers.
+  const out = await renderAll(config, stats, "assets");
+  for (const f of out.files) console.log(`wrote ${f.path} (${(f.bytes / 1024).toFixed(0)} KB)`);
 }
 
 main().catch((err) => {

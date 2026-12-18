@@ -299,7 +299,7 @@ Logic is ported from these MIT-licensed projects. Keep their copyright lines:
 ## 10. Build order
 
 1. **Scaffold.** Config loader and validation, GraphQL client, fixture recording (`--record` saves raw responses to `fixtures/`).
-2. **Compute modules with tests.** The fixture tests must reproduce today's card values: grade A-, the trophy list in 6.5, and the language order TypeScript, Python, JavaScript, HCL, Go, Astro, Dockerfile, Shell.
+2. **Compute modules with tests.** The fixture tests must reproduce today's card values: grade A-, the trophy list in 6.5, and the streaks. Languages follow the formula in 6.4 with true per-language repo counts. The old card's order (TypeScript, Python, JavaScript, …) came from a shared-counter bug in github-readme-stats and is intentionally not reproduced; the owner approved this.
 3. **Shared render helpers and the font subsetting pipeline.**
 4. **Panels one at a time,** checking each against `design/reference.html` by rendering both side by side in a browser.
 5. **README template and link buttons.**

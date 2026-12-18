@@ -7,9 +7,9 @@ timezone: America/Los_Angeles        # IANA zone; decides which date is "today" 
 greeting: "Hi, I’m Sohan"
 tagline: "DevOps & cloud engineer · full-stack developer · CKA certified · Northeastern University"
 
-images:
-  wave: images/hand-wave.gif
-  coding: images/programming.gif
+images:                              # embedded in cluster.svg; use the downscaled copies (npm run prep-images)
+  wave: images/optimized/wave.gif
+  coding: images/optimized/coding.gif
 
 about:                               # control-plane › configmap/about, one line each
   - "Working on cloud computing and full-stack development"
@@ -32,7 +32,7 @@ featured:
   deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
   url: https://github.com/trace-survey-analysis
   description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."
-  logo: images/askTrace-logo.png
+  logo: images/optimized/asktrace-logo.png
 
 links:                               # ingress routes and the clickable link row, in this order
   - { route: linkedin,  label: LinkedIn,  url: "https://www.linkedin.com/in/sohanpatil98" }
