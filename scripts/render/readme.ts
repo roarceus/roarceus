@@ -12,11 +12,12 @@ export interface LinkEntry {
   url: string;
 }
 
-/** Links in config order, then the featured project, as SPEC section 3 says. */
+/** Links in config order, then the featured project (short_name if set, else name), as SPEC section 3 says. */
 export function linkEntries(config: Config): LinkEntry[] {
+  const f = config.featured;
   return [
     ...config.links.map((l) => ({ route: l.route, label: l.label, url: l.url })),
-    { route: config.featured.deployment, label: config.featured.name, url: config.featured.url },
+    { route: f.deployment, label: f.short_name ?? f.name, url: f.url },
   ];
 }
 

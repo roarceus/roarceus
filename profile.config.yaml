@@ -29,6 +29,7 @@ racks:                               # worker nodes, placed in this order, 3 per
 
 featured:
   name: askTRACE Insight Platform
+  short_name: askTRACE               # optional: label for the link button (falls back to name)
   deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
   url: https://github.com/trace-survey-analysis
   description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."

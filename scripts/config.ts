@@ -24,6 +24,7 @@ export interface Config {
   racks: Rack[];
   featured: {
     name: string;
+    short_name?: string; // optional, shorter label for the link button
     deployment: string;
     url: string;
     description: string;
@@ -151,6 +152,8 @@ export function validateConfig(raw: unknown, baseDir: string): Config {
 
   for (const key of ["name", "deployment", "url", "description", "logo"]) c.str(raw, `featured.${key}`);
   c.file(raw, "featured.logo", baseDir);
+  const shortName = (raw as { featured?: { short_name?: unknown } }).featured?.short_name;
+  if (shortName !== undefined) c.str(raw, "featured.short_name");
   const deployment = (raw as { featured?: { deployment?: unknown } }).featured?.deployment;
   if (typeof deployment === "string" && !/^[a-z0-9-]+$/.test(deployment)) {
     c.errors.push(`featured.deployment: "${deployment}" may only use lowercase letters, digits and dashes (it names the link button file)`);

@@ -46,7 +46,7 @@ The README shows one large animated SVG, the cluster, followed by a row of click
 | Order | Element | File | Clickable |
 |---|---|---|---|
 | 1 | Cluster: header, control plane, racks, featured, metrics, hpa, languages, node conditions, ingress | `assets/cluster.svg` | no |
-| 2 | Link row: one small SVG button per entry in `links`, in config order, then an askTRACE button built from `featured.name` and `featured.url`; same style as the ingress routes | `assets/link-<name>.svg` each wrapped in `<a>` | yes |
+| 2 | Link row: one small SVG button per entry in `links`, in config order, then an askTRACE button built from `featured.url` and labelled `featured.short_name` if set, else `featured.name` (one row on desktop; wrapping on narrow screens is fine); ingress style, showing port LED, label and flowing arrow, without the `/route` text so all buttons fit one row | `assets/link-<name>.svg` each wrapped in `<a>` | yes |
 | 3 | Profile view counter (komarev badge, unchanged) | external | no |
 
 The ingress panel inside the cluster still draws the routes visually. The link row is how people actually click.
@@ -90,6 +90,7 @@ racks:                               # worker nodes, drawn in this order, 3 per 
 
 featured:
   name: askTRACE Insight Platform
+  short_name: askTRACE               # optional: link button label; falls back to name
   deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
   url: https://github.com/trace-survey-analysis
   description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."

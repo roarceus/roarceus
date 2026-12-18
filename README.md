@@ -8,7 +8,7 @@
   <a href="mailto:sohan.patil98@gmail.com"><img src="assets/link-email.svg" height="34" alt="Email"></a>
   <a href="https://sohanpatil.dev"><img src="assets/link-portfolio.svg" height="34" alt="Portfolio"></a>
   <a href="https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link"><img src="assets/link-resume.svg" height="34" alt="Resume"></a>
-  <a href="https://github.com/trace-survey-analysis"><img src="assets/link-asktrace.svg" height="34" alt="askTRACE Insight Platform"></a>
+  <a href="https://github.com/trace-survey-analysis"><img src="assets/link-asktrace.svg" height="34" alt="askTRACE"></a>
 </p>
 
 <p align="center">

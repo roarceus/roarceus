@@ -18,7 +18,13 @@ describe("README", () => {
   test("link row follows config order, then the featured project", () => {
     const hrefs = [...md.matchAll(/<a href="([^"]+)"><img src="assets\/link-([\w-]+)\.svg"/g)].map((m) => m[2]);
     assert.deepEqual(hrefs, ["linkedin", "email", "portfolio", "resume", "asktrace"]);
-    assert.match(md, /<a href="https:\/\/github\.com\/trace-survey-analysis"><img src="assets\/link-asktrace\.svg" height="34" alt="askTRACE Insight Platform">/);
+    assert.match(md, /<a href="https:\/\/github\.com\/trace-survey-analysis"><img src="assets\/link-asktrace\.svg" height="34" alt="askTRACE">/);
+  });
+
+  test("featured button falls back to featured.name without short_name", () => {
+    const { short_name: _, ...featured } = config.featured;
+    const entries = linkEntries({ ...config, featured });
+    assert.equal(entries.at(-1)?.label, "askTRACE Insight Platform");
   });
 
   test("keeps the komarev view counter", () => {
@@ -42,6 +48,19 @@ describe("link buttons", () => {
     assert.match(svg, /font-family:'JetBrains Mono';font-weight:400/);
     assert.match(svg, /prefers-reduced-motion:reduce/);
     assert.doesNotMatch(svg, /<script|href="http/);
+  });
+
+  test("all five buttons fit one row in the 846 px README column", async () => {
+    let total = 0;
+    for (const l of linkEntries(config)) total += (await renderLinkButton({ route: l.route, label: l.label, title: l.label })).width;
+    const gaps = 4 * 5; // whitespace between inline images
+    assert.ok(total + gaps <= 846, `row is ${total + gaps}px`);
+  });
+
+  test("short_name, when present, must be a non-empty string", () => {
+    const raw = parse(readFileSync("profile.config.yaml", "utf8"));
+    raw.featured.short_name = "";
+    assert.throws(() => validateConfig(raw, "."), /featured\.short_name/);
   });
 
   test("featured.deployment must not collide with a link route", () => {
