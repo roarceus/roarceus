@@ -114,7 +114,7 @@ trophies:
   show: earned                       # only earned trophies, in the order of section 6.5
 ```
 
-About lines are plain text in the normal text color. Nothing inside the cluster image is styled as a link (the reference shows "portfolio" in link color; don't copy that). The link row is the only place links appear.
+About lines are plain text in the normal text color (the reference shows "portfolio" in link color; don't copy that). Nothing inside the cluster image is underlined. The featured project name and the ingress route labels keep the peach accent `#ffb48f`, without underlines. The link row below the image is the only place people click.
 
 Racks layout: racks are placed in config order, 3 per row, left to right, as in the reference. The owner controls placement by reordering `racks`. Pods sit two per row inside a rack. If a pod label is too long for its slot, shrink its font to a 9.5 px floor, then truncate with an ellipsis.
 
