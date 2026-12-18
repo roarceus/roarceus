@@ -47,7 +47,6 @@ export function featured(ctx: RenderContext, w: number): Panel {
 
       const ly = c.y + (contentH - LOGO) / 2;
       out.push(`<clipPath id="logo-clip"><rect x="${r(c.x)}" y="${r(ly)}" width="${LOGO}" height="${LOGO}" rx="10"/></clipPath>`);
-      out.push(`<rect x="${r(c.x)}" y="${r(ly)}" width="${LOGO}" height="${LOGO}" rx="10" fill="${C.pod}"/>`);
       out.push(`<image clip-path="url(#logo-clip)" x="${r(c.x)}" y="${r(ly)}" width="${LOGO}" height="${LOGO}" preserveAspectRatio="xMidYMid meet" href="${esc(ctx.images.logo)}"/>`);
 
       const tx = c.x + LOGO + 16;

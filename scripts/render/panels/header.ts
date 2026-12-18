@@ -38,9 +38,8 @@ export function header(ctx: RenderContext, x: number, y: number): { svg: string;
     // Caret and wave ride along with the reveal, like the flex row in the reference.
     `<g class="shift" style="animation-duration:1s;animation-delay:1.5s;animation-timing-function:steps(${chars(config.greeting)},end)">`,
     `<rect class="caret" x="${r(caretX)}" y="${r(h1Top + 8)}" width="4" height="40" fill="${C.ember}"/>`,
-    `<clipPath id="wave-clip"><rect x="${r(waveX)}" y="${r(h1Top + 10)}" width="36" height="36" rx="8"/></clipPath>`,
-    `<rect x="${r(waveX)}" y="${r(h1Top + 10)}" width="36" height="36" rx="8" fill="${C.pod}"/>`,
-    `<image clip-path="url(#wave-clip)" x="${r(waveX)}" y="${r(h1Top + 10)}" width="36" height="36" preserveAspectRatio="xMidYMid meet" href="${esc(ctx.images.wave)}"/>`,
+    // No tile behind the wave: the reference's grey box was only a placeholder for the image.
+    `<image x="${r(waveX)}" y="${r(h1Top + 10)}" width="36" height="36" preserveAspectRatio="xMidYMid meet" href="${esc(ctx.images.wave)}"/>`,
     `</g>`,
     text(config.tagline, { ...tag, x, y: baseline(tagTop, 24, tag), fill: C.muted, cls: "fadein" }),
   ].join("");

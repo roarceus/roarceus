@@ -132,7 +132,6 @@ export function controlPlane(ctx: RenderContext, w: number): Panel {
       out.push(text("kube-scheduler: live", { ...mono12, x: gx + 13, y: baseline(c.y, 16, mono12), fill: C.muted }));
       const gy = c.y + 16 + 6;
       out.push(`<clipPath id="gif-clip"><rect x="${r(gx)}" y="${r(gy)}" width="${GIF_SIZE}" height="${GIF_SIZE}" rx="6"/></clipPath>`);
-      out.push(`<rect x="${r(gx)}" y="${r(gy)}" width="${GIF_SIZE}" height="${GIF_SIZE}" rx="6" fill="${C.pod}"/>`);
       out.push(`<image clip-path="url(#gif-clip)" x="${r(gx)}" y="${r(gy)}" width="${GIF_SIZE}" height="${GIF_SIZE}" preserveAspectRatio="xMidYMid meet" href="${esc(ctx.images.coding)}"/>`);
       return { svg: `<g aria-label="control-plane">${out.join("")}</g>` };
     },
