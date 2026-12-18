@@ -1,0 +1,24 @@
+{
+  "name": "roarceus-profile",
+  "private": true,
+  "type": "module",
+  "description": "Generates the animated cluster-map SVGs for the roarceus GitHub profile README.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generate": "tsx scripts/generate.ts",
+    "record": "tsx scripts/generate.ts --record",
+    "preview": "tsx scripts/preview.ts",
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

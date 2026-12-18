@@ -1,0 +1,53 @@
+# Everything hand-edited about the profile lives here. The generator reads this file and never writes it.
+# See SPEC.md section 4.
+
+username: roarceus
+context: sohan-patil                 # shown in "kubectl config current-context <context>"
+timezone: America/Los_Angeles        # IANA zone; decides which date is "today" for the streak
+greeting: "Hi, I’m Sohan"
+tagline: "DevOps & cloud engineer · full-stack developer · CKA certified · Northeastern University"
+
+images:
+  wave: images/hand-wave.gif
+  coding: images/programming.gif
+
+about:                               # control-plane › configmap/about, one line each
+  - "Working on cloud computing and full-stack development"
+  - "Expanding my expertise in Go and Kubernetes"
+  - "Certified Kubernetes Administrator (CKA)"
+  - "My portfolio runs as a cluster: Running, 0 restarts, hiring Ready"
+  - "Ask me about full-stack and cloud development"
+  - "Fun fact: Rubik’s cubes, Lego and balisongs"
+
+racks:                               # worker nodes, placed in this order, 3 per row, left to right
+  - { name: languages,    pods: [TypeScript, JavaScript, Python, Go] }
+  - { name: cloud-devops, pods: [AWS, GCP, Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, Bash, Linux] }
+  - { name: backend,      pods: [Node.js, Express, FastAPI] }
+  - { name: frontend,     pods: [React, HTML, CSS, Sass, Bootstrap] }
+  - { name: databases,    pods: [PostgreSQL, MySQL, MongoDB, Redis] }
+  - { name: tools,        pods: [Git, GitHub, Jest, Postman, Figma, Framer] }
+
+featured:
+  name: askTRACE Insight Platform
+  deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
+  url: https://github.com/trace-survey-analysis
+  description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."
+  logo: images/askTrace-logo.png
+
+links:                               # ingress routes and the clickable link row, in this order
+  - { route: linkedin,  label: LinkedIn,  url: "https://www.linkedin.com/in/sohanpatil98" }
+  - { route: email,     label: Email,     url: "mailto:sohan.patil98@gmail.com" }
+  - { route: portfolio, label: Portfolio, url: "https://sohanpatil.dev" }
+  - { route: resume,    label: Resume,    url: "https://drive.google.com/file/d/1g7NwabroI1MPd4lSPlHwTmbTPJipzKUD/view?usp=drive_link" }
+
+stats:
+  count_private: true                # include private contributions (needs the PAT)
+
+languages:
+  hide: [html, java, css, scss, php] # case-insensitive
+  size_weight: 0.3
+  count_weight: 0.7
+  count: 8
+
+trophies:
+  show: earned                       # only earned trophies, in the fixed order of SPEC.md 6.5

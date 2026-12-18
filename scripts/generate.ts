@@ -1,0 +1,33 @@
+// Entry point: fetch → compute → render → write. (Stage 1: fetch, validate, optionally record.)
+//   npm run generate          live run
+//   npm run record            live run + save raw responses to fixtures/github.json
+import { loadConfig } from "./config.ts";
+import { getToken } from "./env.ts";
+import { createClient } from "./github/client.ts";
+import { fetchRaw, redactForFixture } from "./github/fetch.ts";
+import { parseRaw } from "./github/parse.ts";
+import { saveFixture, FIXTURE_PATH } from "./fixtures.ts";
+import { summarize } from "./summary.ts";
+
+async function main() {
+  const record = process.argv.includes("--record");
+  const config = loadConfig();
+  const graphql = createClient(getToken());
+
+  console.log(`Fetching GitHub data for ${config.username}…`);
+  const raw = await fetchRaw(graphql, config.username, config.timezone);
+
+  // Parse before recording: a fixture must never hold a response that fails validation.
+  const data = parseRaw(raw);
+  console.log(summarize(data));
+
+  if (record) {
+    saveFixture(redactForFixture(raw));
+    console.log(`\nRecorded raw responses to ${FIXTURE_PATH}`);
+  }
+}
+
+main().catch((err) => {
+  console.error(`\n✖ ${(err as Error).message}`);
+  process.exit(1);
+});
