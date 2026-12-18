@@ -20,7 +20,7 @@ The visual source of truth is `design/reference.html`. Open it in a browser. Mat
 
 ```
 roarceus/roarceus
-├── README.md                  # thin: images + link row, written by the generator from a template
+├── README.md                  # thin: the cluster slices + view counter, written by the generator from a template
 ├── profile.config.yaml        # everything hand-edited
 ├── assets/                    # generated SVGs (committed by the Action)
 ├── images/                    # existing: hand-wave.gif, programming.gif, askTrace-logo.png
@@ -41,19 +41,26 @@ Use Node 22+ and TypeScript, with pnpm or npm (owner's choice). Keep runtime dep
 
 ## 3. Page structure
 
-The README shows one large animated SVG, the cluster, followed by a row of clickable link buttons. GitHub does not make links inside an image clickable, so links live outside the cluster image.
+The README shows the cluster as one picture, followed by the view counter. GitHub does not make links inside an image clickable, so the cluster is cut into horizontal slices, each its own SVG, stacked in the README. A slice can be wrapped in one link. There is no separate link row.
 
-| Order | Element | File | Clickable |
+| Order | Slice | File | Link |
 |---|---|---|---|
-| 1 | Cluster: header, control plane, racks, featured, metrics, hpa, languages, node conditions, ingress | `assets/cluster.svg` | no |
-| 2 | Link row: one small SVG button per entry in `links`, in config order, then an askTRACE button built from `featured.url` and labelled `featured.short_name` if set, else `featured.name` (one row on desktop; wrapping on narrow screens is fine); ingress style, showing port LED, label and flowing arrow, without the `/route` text so all buttons fit one row | `assets/link-<name>.svg` each wrapped in `<a>` | yes |
-| 3 | Profile view counter (komarev badge, unchanged) | external | no |
+| 1 | Header | `assets/cluster-01-header.svg` | none |
+| 2 | Control plane | `assets/cluster-02-control-plane.svg` | the first link in the about lines (section 4): portfolio |
+| 3 | Racks | `assets/cluster-03-racks.svg` | none |
+| 4 | Featured | `assets/cluster-04-featured.svg` | `featured.url` |
+| 5 | Metrics-server and hpa | `assets/cluster-05-metrics.svg` | none |
+| 6 | Languages and node conditions | `assets/cluster-06-languages.svg` | none |
+| 7 | Ingress title | `assets/cluster-07-ingress.svg` | none |
+| 8… | One per entry in `links`, in config order: that route's row | `assets/cluster-NN-route-<route>.svg` | the link's `url` |
+| last | Bottom of the ingress panel and the cluster | `assets/cluster-NN-footer.svg` | none |
+| after | Profile view counter: komarev badge, `label=requests served`, `color=ff8a4c`, `style=flat-square` | external | none |
 
-The ingress panel inside the cluster still draws the routes visually. The link row is how people actually click.
+**How the slices are built.** Every slice is a viewBox crop of the same drawing. It contains the pieces that overlap its band, the full-height background (so the rounded corners land on the first and last slices only), and a font subset of only the glyphs it uses. Cuts fall in the gaps just above each panel's top face, and halfway between ingress rows. A layout check fails the run if the bands do not tile the full height with whole-pixel, gap-free cuts.
 
-**Alternative (only if the owner asks):** split the cluster into one SVG per section so the featured panel can be its own link. Test the seams on GitHub first: consecutive README images get a few pixels of gap, which shows as stripes in light mode.
+**Stacking on GitHub.** The images are written with no whitespace between them, each `width="100%" align="left"`. `align="left"` floats them: inline images would each sit in a line box at least one line-height tall, which opens gaps under the short route slices (large ones on phones). GitHub keeps the attribute and its README box clears floats. Known limit: when the cluster is scaled far down (phones), slice edges land between device pixels and faint hairlines can show at the cuts. GitHub strips CSS, so they cannot be overlapped away.
 
-**Size budget.** Keep `cluster.svg` under about 2 MB. The coding GIF is embedded as base64 inside the control plane. If it pushes the file past the budget, downscale it, re-encode it, or replace it with a still frame, and report which. Note that animated GIFs inside SVG animate in Chromium and Firefox but may be still in some browsers.
+**Size budget.** Keep all slices together under about 2 MB. The coding GIF is embedded as base64, once, in the control-plane slice only (the heartbeat glow around the control plane is a separate piece, so neighbouring slices get the glow without the GIF). If it pushes past the budget, downscale it, re-encode it, or replace it with a still frame, and report which. Note that animated GIFs inside SVG animate in Chromium and Firefox but may be still in some browsers.
 
 **Width.** The viewBox is 846 px wide, which matches GitHub's README column on desktop. The README uses `width="100%"` so it scales down on mobile.
 
@@ -72,11 +79,11 @@ images:
   wave: images/hand-wave.gif
   coding: images/programming.gif
 
-about:                               # control-plane › configmap/about, one line each
+about:                               # control-plane › configmap/about, one line each; [text](url) marks a link
   - "Working on cloud computing and full-stack development"
   - "Expanding my expertise in Go and Kubernetes"
   - "Certified Kubernetes Administrator (CKA)"
-  - "My portfolio runs as a cluster: Running, 0 restarts, hiring Ready"
+  - "My [portfolio](https://sohanpatil.dev) runs as a cluster: Running, 0 restarts, hiring Ready"
   - "Ask me about full-stack and cloud development"
   - "Fun fact: Rubik’s cubes, Lego and balisongs"
 
@@ -90,13 +97,12 @@ racks:                               # worker nodes, drawn in this order, 3 per 
 
 featured:
   name: askTRACE Insight Platform
-  short_name: askTRACE               # optional: link button label; falls back to name
   deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
   url: https://github.com/trace-survey-analysis
   description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."
   logo: images/askTrace-logo.png
 
-links:                               # ingress routes and the clickable link row
+links:                               # ingress routes; each route row is its own clickable slice
   - { route: linkedin,  label: LinkedIn,  url: "https://www.linkedin.com/in/sohanpatil98" }
   - { route: email,     label: Email,     url: "mailto:sohan.patil98@gmail.com" }
   - { route: portfolio, label: Portfolio, url: "https://sohanpatil.dev" }
@@ -115,7 +121,9 @@ trophies:
   show: earned                       # only earned trophies, in the order of section 6.5
 ```
 
-About lines are plain text in the normal text color (the reference shows "portfolio" in link color; don't copy that). Nothing inside the cluster image is underlined. The featured project name and the ingress route labels keep the peach accent `#ffb48f`, without underlines. The link row below the image is the only place people click.
+About lines are plain text in the normal text color, except a word marked `[text](url)`: it is drawn in the peach accent `#ffb48f`, without the markup, and the first such link becomes the control-plane slice's link. One slice carries one link, so a second link in the about lines would be drawn but not clickable. A malformed link (`[text]` without `(url)`, or a missing `)`) fails validation. Nothing inside the cluster is underlined. The featured project name and the ingress route labels also keep the peach accent, without underlines.
+
+The coding GIF sits in a 220×220 square slot showing the whole frame (`preserveAspectRatio="xMidYMid meet"`); `npm run prep-images` sizes it to fit.
 
 Racks layout: racks are placed in config order, 3 per row, left to right, as in the reference. The owner controls placement by reordering `racks`. Pods sit two per row inside a rack. If a pod label is too long for its slot, shrink its font to a 9.5 px floor, then truncate with an ellipsis.
 
@@ -274,7 +282,7 @@ Build these from shared helpers: `frame()` (panel with the 3D top and side faces
 
 **Reduced motion:** a still frame where everything is in its final state. All replicas Running, chart fully drawn, bars full, every LED lit, no packets.
 
-**Alt text for `cluster.svg`:** generated from data, for example: "Kubernetes-style cluster map for roarceus: 6 nodes of skills; featured askTRACE; 2,052 contributions, 25-day streak (longest 131), 230 PRs, 159 issues, 10 stars, grade A-; top languages TypeScript 40%, Python 33%…; trophies: …".
+**Alt text, per slice:** generated from data, so the slices read in order give the whole cluster. For example, the metrics slice: "2,054 contributions, 25-day streak (longest 131), 1,049 commits in the last year, 231 pull requests, …, grade A-." Linked slices say where they go ("Opens portfolio."). The footer slice carries no content and is `aria-hidden`.
 
 ## 8. GitHub Action
 
@@ -303,9 +311,9 @@ Logic is ported from these MIT-licensed projects. Keep their copyright lines:
 2. **Compute modules with tests.** The fixture tests must reproduce today's card values: grade A-, the trophy list in 6.5, and the streaks. Languages follow the formula in 6.4 with true per-language repo counts. The old card's order (TypeScript, Python, JavaScript, …) came from a shared-counter bug in github-readme-stats and is intentionally not reproduced; the owner approved this.
 3. **Shared render helpers and the font subsetting pipeline.**
 4. **Panels one at a time,** checking each against `design/reference.html` by rendering both side by side in a browser.
-5. **README template and link buttons.**
+5. **README template and the cluster slices with their links** (section 3).
 6. **The Action,** first on `redesign` with `workflow_dispatch`.
-7. **Size, light mode and mobile check.** Open the branch README on github.com in light mode, in dark mode, and at phone width. Report the `cluster.svg` size.
+7. **Size, light mode and mobile check.** Open the branch README on github.com in light mode, in dark mode, and at phone width. Look for seams between slices. Report the total size of the slices.
 
 ## 11. Definition of done
 

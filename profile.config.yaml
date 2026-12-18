@@ -12,10 +12,11 @@ images:                              # embedded in cluster.svg; use the downscal
   coding: images/optimized/coding.gif
 
 about:                               # control-plane › configmap/about, one line each
+  # [text](url) draws that text in the accent colour and makes the control-plane panel link to the first such url
   - "Working on cloud computing and full-stack development"
   - "Expanding my expertise in Go and Kubernetes"
   - "Certified Kubernetes Administrator (CKA)"
-  - "My portfolio runs as a cluster: Running, 0 restarts, hiring Ready"
+  - "My [portfolio](https://sohanpatil.dev) runs as a cluster: Running, 0 restarts, hiring Ready"
   - "Ask me about full-stack and cloud development"
   - "Fun fact: Rubik’s cubes, Lego and balisongs"
 
@@ -29,13 +30,12 @@ racks:                               # worker nodes, placed in this order, 3 per
 
 featured:
   name: askTRACE Insight Platform
-  short_name: askTRACE               # optional: label for the link button (falls back to name)
   deployment: asktrace               # shown as deployment.apps/<deployment>, replicas <deployment>-0..2
   url: https://github.com/trace-survey-analysis
   description: "AI-powered analysis of TRACE course surveys, helping students understand course feedback."
   logo: images/optimized/asktrace-logo.png
 
-links:                               # ingress routes and the clickable link row, in this order
+links:                               # ingress routes, in this order; each route row is clickable
   - { route: linkedin,  label: LinkedIn,  url: "https://www.linkedin.com/in/sohanpatil98" }
   - { route: email,     label: Email,     url: "mailto:sohan.patil98@gmail.com" }
   - { route: portfolio, label: Portfolio, url: "https://sohanpatil.dev" }

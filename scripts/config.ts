@@ -24,7 +24,6 @@ export interface Config {
   racks: Rack[];
   featured: {
     name: string;
-    short_name?: string; // optional, shorter label for the link button
     deployment: string;
     url: string;
     description: string;
@@ -137,6 +136,12 @@ export function validateConfig(raw: unknown, baseDir: string): Config {
   c.file(raw, "images.coding", baseDir);
 
   c.strList(raw, "about", { nonEmpty: true });
+  // [text](url) marks a link; a "[" or "](" left over after removing well-formed links means a typo.
+  c.list(raw, "about").forEach((line, i) => {
+    if (typeof line !== "string") return;
+    const rest = line.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "");
+    if (/\]\(|\[[^\]]*\]/.test(rest)) c.errors.push(`about[${i}]: malformed link; write it as [text](https://…)`);
+  });
 
   const racks = c.list(raw, "racks", { nonEmpty: true });
   const rackNames = new Set<string>();
@@ -152,12 +157,6 @@ export function validateConfig(raw: unknown, baseDir: string): Config {
 
   for (const key of ["name", "deployment", "url", "description", "logo"]) c.str(raw, `featured.${key}`);
   c.file(raw, "featured.logo", baseDir);
-  const shortName = (raw as { featured?: { short_name?: unknown } }).featured?.short_name;
-  if (shortName !== undefined) c.str(raw, "featured.short_name");
-  const deployment = (raw as { featured?: { deployment?: unknown } }).featured?.deployment;
-  if (typeof deployment === "string" && !/^[a-z0-9-]+$/.test(deployment)) {
-    c.errors.push(`featured.deployment: "${deployment}" may only use lowercase letters, digits and dashes (it names the link button file)`);
-  }
 
   const links = c.list(raw, "links", { nonEmpty: true });
   const routes = new Set<string>();
@@ -172,10 +171,6 @@ export function validateConfig(raw: unknown, baseDir: string): Config {
       routes.add(route);
     }
   });
-
-  if (typeof deployment === "string" && routes.has(deployment)) {
-    c.errors.push(`featured.deployment: "${deployment}" is also a links route; the two link buttons would share a file`);
-  }
 
   c.bool(raw, "stats.count_private");
 

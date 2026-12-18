@@ -1,12 +1,14 @@
 // ingress/contact: each link drawn as a route with packets flowing to it, port LEDs blinking.
-// Not clickable (GitHub ignores links in images); the link row under the image is.
+// Each route row becomes its own README slice wrapped in that route's link.
 import type { Panel, RenderContext } from "../context.ts";
 import { C } from "../theme.ts";
 import { baseline, r, text } from "../text.ts";
 import { content, frame, frameHeight, packet, tab } from "../shapes.ts";
 
-const ROW_H = 18;
-const ROW_GAP = 6;
+export const INGRESS_ROW_H = 18;
+export const INGRESS_ROW_GAP = 6;
+const ROW_H = INGRESS_ROW_H;
+const ROW_GAP = INGRESS_ROW_GAP;
 const LEDS = 8;
 
 export function ingress(ctx: RenderContext): Panel {

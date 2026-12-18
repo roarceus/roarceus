@@ -3,69 +3,58 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { loadConfig, validateConfig } from "../scripts/config.ts";
-import { renderReadme, linkEntries } from "../scripts/render/readme.ts";
-import { renderLinkButton, BUTTON_H } from "../scripts/render/linkButton.ts";
+import { renderReadme, clusterBlock, type SliceRef } from "../scripts/render/readme.ts";
 
 const config = loadConfig();
+const slices: SliceRef[] = [
+  { file: "cluster-01-header.svg", alt: `Hi, "quoted" & <tagged>` },
+  { file: "cluster-02-control-plane.svg", href: "https://sohanpatil.dev", alt: "About" },
+  { file: "cluster-03-footer.svg", alt: "" },
+];
 
 describe("README", () => {
-  const md = renderReadme(config, `Cluster map for roarceus: "quoted" & <tagged>`);
+  const md = renderReadme(config, slices);
 
-  test("shows the cluster at full width with escaped alt text", () => {
-    assert.match(md, /<img src="assets\/cluster\.svg" width="100%" alt="Cluster map for roarceus: &quot;quoted&quot; &amp; &lt;tagged&gt;">/);
+  test("stacks the slices as full-width floats, with nothing between them", () => {
+    const block = clusterBlock(slices);
+    assert.doesNotMatch(block, /\s</, "whitespace between images opens a gap");
+    assert.equal(block.match(/<img /g)?.length, 3);
+    for (const m of block.matchAll(/<img [^>]*>/g)) assert.match(m[0], /width="100%" align="left"/);
+    assert.ok(md.includes(block));
   });
 
-  test("link row follows config order, then the featured project", () => {
-    const hrefs = [...md.matchAll(/<a href="([^"]+)"><img src="assets\/link-([\w-]+)\.svg"/g)].map((m) => m[2]);
-    assert.deepEqual(hrefs, ["linkedin", "email", "portfolio", "resume", "asktrace"]);
-    assert.match(md, /<a href="https:\/\/github\.com\/trace-survey-analysis"><img src="assets\/link-asktrace\.svg" height="34" alt="askTRACE">/);
+  test("wraps only linked slices in <a>, and escapes alt text", () => {
+    assert.match(md, /<a href="https:\/\/sohanpatil\.dev"><img src="assets\/cluster-02-control-plane\.svg"/);
+    assert.equal(md.match(/<a /g)?.length, 1);
+    assert.match(md, /alt="Hi, &quot;quoted&quot; &amp; &lt;tagged&gt;"/);
   });
 
-  test("featured button falls back to featured.name without short_name", () => {
-    const { short_name: _, ...featured } = config.featured;
-    const entries = linkEntries({ ...config, featured });
-    assert.equal(entries.at(-1)?.label, "askTRACE Insight Platform");
+  test("has no separate link row", () => {
+    assert.doesNotMatch(md, /assets\/link-/);
   });
 
-  test("keeps the komarev view counter", () => {
-    assert.match(md, /komarev\.com\/ghpvc\/\?username=roarceus&style=for-the-badge&color=blue&abbreviated=true/);
+  test("keeps the view counter, restyled to match", () => {
+    assert.match(md, /komarev\.com\/ghpvc\/\?username=roarceus&label=requests\+served&color=ff8a4c&style=flat-square&abbreviated=true/);
   });
 
   test("unknown placeholders fail loudly", () => {
-    assert.throws(() => renderReadme(config, "x", "{{nope}}"), /unknown placeholder \{\{nope\}\}/);
+    assert.throws(() => renderReadme(config, slices, "{{nope}}"), /unknown placeholder \{\{nope\}\}/);
   });
 });
 
-describe("link buttons", () => {
-  test("one per link plus askTRACE", () => {
-    assert.deepEqual(linkEntries(config).map((l) => l.route), ["linkedin", "email", "portfolio", "resume", "asktrace"]);
-  });
-
-  test("self-contained SVG: own background, embedded font, reduced motion", async () => {
-    const { svg, width } = await renderLinkButton({ route: "email", label: "Email", title: "Email link" });
-    assert.match(svg, new RegExp(`width="${width}" height="${BUTTON_H}"`));
-    assert.match(svg, /<title id="t">Email link<\/title>/);
-    assert.match(svg, /font-family:'JetBrains Mono';font-weight:400/);
-    assert.match(svg, /prefers-reduced-motion:reduce/);
-    assert.doesNotMatch(svg, /<script|href="http/);
-  });
-
-  test("all five buttons fit one row in the 846 px README column", async () => {
-    let total = 0;
-    for (const l of linkEntries(config)) total += (await renderLinkButton({ route: l.route, label: l.label, title: l.label })).width;
-    const gaps = 4 * 5; // whitespace between inline images
-    assert.ok(total + gaps <= 846, `row is ${total + gaps}px`);
-  });
-
-  test("short_name, when present, must be a non-empty string", () => {
+describe("config: about links", () => {
+  const withAbout = (line: string) => {
     const raw = parse(readFileSync("profile.config.yaml", "utf8"));
-    raw.featured.short_name = "";
-    assert.throws(() => validateConfig(raw, "."), /featured\.short_name/);
+    raw.about = [line];
+    return raw;
+  };
+
+  test("well-formed links pass", () => {
+    assert.doesNotThrow(() => validateConfig(withAbout("See my [portfolio](https://example.com) here"), "."));
   });
 
-  test("featured.deployment must not collide with a link route", () => {
-    const raw = parse(readFileSync("profile.config.yaml", "utf8"));
-    raw.featured.deployment = "email";
-    assert.throws(() => validateConfig(raw, "."), /also a links route/);
+  test("malformed links are caught", () => {
+    assert.throws(() => validateConfig(withAbout("See my [portfolio](https://example.com here"), "."), /about\[0\]: malformed link/);
+    assert.throws(() => validateConfig(withAbout("See my [portfolio] here"), "."), /about\[0\]: malformed link/);
   });
 });

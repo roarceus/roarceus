@@ -1,42 +1,39 @@
-// Fills README.template.md: cluster image with data-driven alt text, then the clickable link row.
+// Fills README.template.md: the cluster as stacked slices (each linked slice wrapped in <a>), then the view counter.
 import { readFileSync } from "node:fs";
 import type { Config } from "../config.ts";
 import { esc } from "./text.ts";
-import { BUTTON_H } from "./linkButton.ts";
 
 export const TEMPLATE_PATH = "README.template.md";
 
-export interface LinkEntry {
-  route: string;
-  label: string;
-  url: string;
+export interface SliceRef {
+  file: string; // e.g. "cluster-02-control-plane.svg"
+  href?: string;
+  alt: string;
 }
 
-/** Links in config order, then the featured project (short_name if set, else name), as SPEC section 3 says. */
-export function linkEntries(config: Config): LinkEntry[] {
-  const f = config.featured;
-  return [
-    ...config.links.map((l) => ({ route: l.route, label: l.label, url: l.url })),
-    { route: f.deployment, label: f.short_name ?? f.name, url: f.url },
-  ];
+/**
+ * The slices as a stack of floated images, each 100% wide. Inline images would each sit in a line
+ * box at least one line-height tall, which opens gaps under the short route slices (and big ones
+ * on phones); GitHub strips CSS, but keeps align="left", which floats the image out of line layout.
+ * GitHub's README box clears floats, so what follows lands below the stack.
+ */
+export function clusterBlock(slices: SliceRef[]): string {
+  return slices
+    .map((s) => {
+      const img = `<img src="assets/${s.file}" width="100%" align="left" alt="${esc(s.alt)}">`;
+      return s.href ? `<a href="${esc(s.href)}">${img}</a>` : img;
+    })
+    .join("");
 }
 
-export function renderReadme(config: Config, clusterAlt: string, template = readFileSync(TEMPLATE_PATH, "utf8")): string {
-  const row = linkEntries(config)
-    .map(
-      (l) =>
-        `  <a href="${esc(l.url)}"><img src="assets/link-${l.route}.svg" height="${BUTTON_H}" alt="${esc(l.label)}"></a>`,
-    )
-    .join("\n");
+export function renderReadme(config: Config, slices: SliceRef[], template = readFileSync(TEMPLATE_PATH, "utf8")): string {
   const values: Record<string, string> = {
-    cluster_alt: esc(clusterAlt),
-    link_row: row,
+    cluster: clusterBlock(slices),
     username: encodeURIComponent(config.username),
   };
-  const out = template.replace(/\{\{(\w+)\}\}/g, (m, k: string) => {
+  return template.replace(/\{\{(\w+)\}\}/g, (m, k: string) => {
     const v = values[k];
     if (v === undefined) throw new Error(`README.template.md uses unknown placeholder ${m}`);
     return v;
   });
-  return out;
 }

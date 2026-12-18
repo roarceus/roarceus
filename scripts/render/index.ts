@@ -5,9 +5,7 @@ import type { Stats } from "../compute/index.ts";
 import type { RenderContext } from "./context.ts";
 import { dataUri } from "./images.ts";
 import { renderCluster } from "./cluster.ts";
-import { clusterAlt } from "./alt.ts";
-import { renderLinkButton } from "./linkButton.ts";
-import { linkEntries, renderReadme } from "./readme.ts";
+import { renderReadme, type SliceRef } from "./readme.ts";
 
 export const WORKFLOW_PATH = ".github/workflows/render.yml";
 const DEFAULT_REFRESH = "6h";
@@ -34,9 +32,12 @@ export interface RenderTargets {
 export interface RenderOutput {
   files: Array<{ path: string; bytes: number }>;
   removed: string[];
-  alt: string;
   height: number;
+  clusterBytes: number; // all slices together
 }
+
+/** Generated files this renderer owns in assets/; anything else there is left alone. */
+const OWNED = /^(cluster(-\d\d-[\w-]+)?|link-[\w-]+)\.svg$/;
 
 /** Renders everything in memory first, then writes all files: a failure never leaves half an update. */
 export async function renderAll(config: Config, stats: Stats, targets: RenderTargets): Promise<RenderOutput> {
@@ -50,38 +51,39 @@ export async function renderAll(config: Config, stats: Stats, targets: RenderTar
     },
     refreshLabel: refreshLabel(),
   };
-  const alt = clusterAlt(config, stats);
-  const cluster = await renderCluster(ctx, alt);
-  const outputs: Array<{ path: string; content: string }> = [{ path: join(targets.assetsDir, "cluster.svg"), content: cluster.svg }];
-
-  const links = linkEntries(config);
-  for (const [i, l] of links.entries()) {
-    const b = await renderLinkButton({ route: l.route, label: l.label, title: `${l.label} link` }, i * 0.43);
-    outputs.push({ path: join(targets.assetsDir, `link-${l.route}.svg`), content: b.svg });
-  }
-  outputs.push({ path: targets.readmePath, content: renderReadme(config, alt) });
+  const cluster = await renderCluster(ctx);
+  const refs: SliceRef[] = cluster.slices.map((s, i) => ({
+    file: `cluster-${String(i + 1).padStart(2, "0")}-${s.name}.svg`,
+    href: s.href,
+    alt: s.alt,
+  }));
+  const outputs: Array<{ path: string; content: string }> = cluster.slices.map((s, i) => ({
+    path: join(targets.assetsDir, refs[i]!.file),
+    content: s.svg,
+  }));
+  outputs.push({ path: targets.readmePath, content: renderReadme(config, refs) });
 
   mkdirSync(targets.assetsDir, { recursive: true });
   for (const o of outputs) writeFileSync(o.path, o.content, "utf8");
 
-  // Drop buttons for links that were removed from the config.
-  const keep = new Set(links.map((l) => `link-${l.route}.svg`));
+  // Remove generated files from earlier layouts (old cluster.svg, link buttons, renamed slices).
+  const keep = new Set(refs.map((r) => r.file));
   const removed: string[] = [];
   for (const f of readdirSync(targets.assetsDir)) {
-    if (/^link-.+\.svg$/.test(f) && !keep.has(f)) {
+    if (OWNED.test(f) && !keep.has(f)) {
       rmSync(join(targets.assetsDir, f));
       removed.push(join(targets.assetsDir, f));
     }
   }
 
-  const bytes = Buffer.byteLength(cluster.svg);
-  if (bytes > SIZE_BUDGET) {
-    console.warn(`⚠ cluster.svg is ${(bytes / 1024 / 1024).toFixed(2)} MB, over the 2 MB budget. Shrink images (npm run prep-images).`);
+  const clusterBytes = cluster.slices.reduce((s, x) => s + Buffer.byteLength(x.svg), 0);
+  if (clusterBytes > SIZE_BUDGET) {
+    console.warn(`⚠ cluster slices total ${(clusterBytes / 1024 / 1024).toFixed(2)} MB, over the 2 MB budget. Shrink images (npm run prep-images).`);
   }
   return {
     files: outputs.map((o) => ({ path: o.path, bytes: Buffer.byteLength(o.content) })),
     removed,
-    alt,
     height: cluster.height,
+    clusterBytes,
   };
 }

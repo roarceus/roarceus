@@ -7,11 +7,11 @@ import { loadConfig } from "../scripts/config.ts";
 import { loadFixture } from "../scripts/fixtures.ts";
 import { parseRaw } from "../scripts/github/parse.ts";
 import { computeStats } from "../scripts/compute/index.ts";
-import { renderCluster, checkWires, LayoutError, LAYOUT } from "../scripts/render/cluster.ts";
+import { renderCluster, checkWires, checkSlices, LayoutError, LAYOUT } from "../scripts/render/cluster.ts";
 import { refreshLabel, SIZE_BUDGET } from "../scripts/render/index.ts";
 import { racks } from "../scripts/render/panels/racks.ts";
+import { aboutLink, aboutPlain, parseAbout } from "../scripts/render/panels/controlPlane.ts";
 import { dataUri } from "../scripts/render/images.ts";
-import { clusterAlt } from "../scripts/render/alt.ts";
 import { measure } from "../scripts/render/text.ts";
 
 const config = loadConfig();
@@ -23,46 +23,109 @@ const ctx = {
   images: { wave: dataUri(config.images.wave), coding: dataUri(config.images.coding), logo: dataUri(config.featured.logo) },
   refreshLabel: "6h",
 };
-const result = await renderCluster(ctx, clusterAlt(config, stats));
+const result = await renderCluster(ctx);
+const byName = (n: string) => result.slices.find((s) => s.name === n)!;
+const all = result.slices.map((s) => s.svg).join("\n");
 
-describe("cluster.svg", () => {
-  test("is 846 wide and within the size budget", () => {
-    assert.match(result.svg, /^<svg [^>]*width="846"/);
-    assert.ok(Buffer.byteLength(result.svg) < SIZE_BUDGET, `${Buffer.byteLength(result.svg)} bytes`);
+describe("cluster slices", () => {
+  test("tile the full height, each 846 wide with a viewBox crop of the same drawing", () => {
+    checkSlices(result.slices, result.height);
+    for (const s of result.slices) {
+      assert.match(s.svg, new RegExp(`^<svg [^>]*width="846" height="${s.y1 - s.y0}" viewBox="0 ${s.y0} 846 ${s.y1 - s.y0}"`));
+    }
   });
 
-  test("has no scripts and loads nothing external", () => {
-    assert.doesNotMatch(result.svg, /<script/i);
-    const urls = [...result.svg.matchAll(/(?:href|src)=["']?(?!data:|#)([^"' )]+)/g)].map((m) => m[1]);
+  test("names and links: portfolio on the control plane, askTRACE on featured, one slice per route", () => {
+    assert.deepEqual(
+      result.slices.map((s) => s.name),
+      ["header", "control-plane", "racks", "featured", "metrics", "languages", "ingress", ...config.links.map((l) => `route-${l.route}`), "footer"],
+    );
+    assert.equal(byName("control-plane").href, "https://sohanpatil.dev");
+    assert.equal(byName("featured").href, config.featured.url);
+    for (const l of config.links) assert.equal(byName(`route-${l.route}`).href, l.url);
+    const linked = result.slices.filter((s) => s.href).map((s) => s.name);
+    assert.deepEqual(linked, ["control-plane", "featured", ...config.links.map((l) => `route-${l.route}`)]);
+  });
+
+  test("each route slice contains its own row and no other", () => {
+    for (const l of config.links) {
+      const svg = byName(`route-${l.route}`).svg;
+      assert.ok(svg.includes(`/${l.route}<`), `route-${l.route} is missing its row`);
+    }
+  });
+
+  test("slices that touch each other line up: no gaps or overlaps are allowed", () => {
+    const bad = result.slices.map((s, i) => (i === 2 ? { ...s, y0: s.y0 + 1 } : s));
+    assert.throws(() => checkSlices(bad, result.height), LayoutError);
+    const half = result.slices.map((s, i) => (i === 3 ? { ...s, y1: s.y1 + 0.5 } : s));
+    assert.throws(() => checkSlices(half, result.height), LayoutError);
+  });
+
+  test("the large GIF is embedded once, in the control-plane slice only", () => {
+    const gif = ctx.images.coding.slice(0, 200);
+    const holders = result.slices.filter((s) => s.svg.includes(gif)).map((s) => s.name);
+    assert.deepEqual(holders, ["control-plane"]);
+  });
+
+  test("all slices together stay within the size budget", () => {
+    const bytes = result.slices.reduce((n, s) => n + Buffer.byteLength(s.svg), 0);
+    assert.ok(bytes < SIZE_BUDGET, `${bytes} bytes`);
+  });
+
+  test("no scripts and nothing external is loaded", () => {
+    assert.doesNotMatch(all, /<script/i);
+    const urls = [...all.matchAll(/(?:href|src)=["']?(?!data:|#)([^"' )]+)/g)].map((m) => m[1]);
     assert.deepEqual(urls, []);
-    assert.doesNotMatch(result.svg, /url\((?!data:|#)/);
+    assert.doesNotMatch(all, /url\((?!data:|#)/);
   });
 
-  test("embeds subset fonts for every face used", () => {
-    const faces = [...result.svg.matchAll(/font-family:'([^']+)';font-weight:(\d+)/g)].map((m) => `${m[1]} ${m[2]}`);
-    assert.deepEqual(faces.sort(), ["Inter 400", "Inter 600", "Inter 700", "JetBrains Mono 400", "JetBrains Mono 700"]);
+  test("each slice embeds only the font faces it uses", () => {
+    const faces = (svg: string) => [...svg.matchAll(/font-family:'([^']+)';font-weight:(\d+)/g)].map((m) => `${m[1]} ${m[2]}`);
+    const union = new Set(result.slices.flatMap((s) => faces(s.svg)));
+    assert.deepEqual([...union].sort(), ["Inter 400", "Inter 600", "Inter 700", "JetBrains Mono 400", "JetBrains Mono 700"]);
+    assert.ok(!faces(byName("header").svg).includes("JetBrains Mono 700"), "header slice carries a face it never uses");
   });
 
   test("every animation stops under reduced motion, and packets hide", () => {
-    assert.match(result.svg, /@media \(prefers-reduced-motion:reduce\)\{\s*\*\{animation:none!important\}/);
-    assert.match(result.svg, /\.pkt,\.scan,\.ping,\.st-create,\.halo,\.cpglow\{display:none\}/);
-    // SMIL is only allowed on elements that reduced motion hides.
-    for (const m of result.svg.matchAll(/<(\w+) ([^>]*)><animate(?:Motion)?\b/g)) {
-      assert.match(m[2]!, /class="pkt"/, `SMIL on a non-packet <${m[1]}>`);
+    for (const s of result.slices) {
+      assert.match(s.svg, /@media \(prefers-reduced-motion:reduce\)\{\s*\*\{animation:none!important\}/);
+      assert.match(s.svg, /\.pkt,\.scan,\.ping,\.st-create,\.halo,\.cpglow\{display:none\}/);
+      // SMIL is only allowed on elements that reduced motion hides.
+      for (const m of s.svg.matchAll(/<(\w+) ([^>]*)><animate(?:Motion)?\b/g)) {
+        assert.match(m[2]!, /class="pkt"/, `SMIL on a non-packet <${m[1]}> in ${s.name}`);
+      }
     }
   });
 
   test("alt text carries the key numbers", () => {
-    const alt = clusterAlt(config, stats);
-    for (const s of ["roarceus", "6 nodes", "2,054 contributions", "25-day streak (longest 131)", "231 PRs", "grade A-", "JavaScript 35%", "Rainbow Lang User (SECRET)"]) {
-      assert.ok(alt.includes(s), `missing "${s}" in: ${alt}`);
+    const alts = result.slices.map((s) => s.alt).join(" ");
+    for (const s of ["Opens portfolio", "6 worker nodes", "2,054 contributions", "25-day streak (longest 131)", "231 pull requests", "grade A-", "JavaScript 34.8%", "Rainbow Lang User (SECRET)", "Opens https://github.com/trace-survey-analysis"]) {
+      assert.ok(alts.includes(s), `missing "${s}"`);
     }
+    assert.match(byName("footer").svg, /aria-hidden="true"/);
   });
 
-  test("shows the real refresh interval and plain-text about lines", () => {
-    assert.match(result.svg, /scraping nodes every 6h/);
-    assert.doesNotMatch(result.svg, /requests served/);
-    assert.doesNotMatch(result.svg, /text-decoration/);
+  test("shows the real refresh interval; nothing is underlined", () => {
+    assert.match(all, /scraping nodes every 6h/);
+    assert.doesNotMatch(all, /text-decoration/);
+  });
+});
+
+describe("about line links", () => {
+  const line = "My [portfolio](https://sohanpatil.dev) runs as a cluster";
+  test("parses [text](url) into words with hrefs", () => {
+    const words = parseAbout(line);
+    assert.deepEqual(words.find((w) => w.href), { t: "portfolio", href: "https://sohanpatil.dev" });
+    assert.equal(aboutPlain(line), "My portfolio runs as a cluster");
+  });
+
+  test("the first link becomes the control plane's link; no link, no href", () => {
+    assert.deepEqual(aboutLink(config), { text: "portfolio", href: "https://sohanpatil.dev" });
+    assert.equal(aboutLink({ ...config, about: ["plain text only"] }), undefined);
+  });
+
+  test("the link word is drawn peach, without an underline", () => {
+    assert.match(byName("control-plane").svg, /<tspan fill="#ffb48f">portfolio <\/tspan>/);
   });
 });
 

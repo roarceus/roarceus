@@ -15,8 +15,8 @@ interface Job {
 }
 
 const jobs: Job[] = [
-  // Drawn at 250×180 in the control plane.
-  { src: "images/programming.gif", out: "images/optimized/coding.gif", width: 250, height: 180, fit: "cover", colours: 64 },
+  // Drawn at 220×220 in the control plane (the source is square, so the whole frame shows).
+  { src: "images/programming.gif", out: "images/optimized/coding.gif", width: 220, height: 220, fit: "contain", colours: 128 },
   // Drawn at 36×36 next to the greeting.
   { src: "images/hand-wave.gif", out: "images/optimized/wave.gif", width: 72, height: 72, fit: "contain" },
   // Drawn at 72×72 in the featured panel.

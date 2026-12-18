@@ -27,9 +27,9 @@ The built-in `GITHUB_TOKEN` cannot see private contributions, so it isn't used f
 | `npm ci` | Install dependencies (Node 22+). |
 | `npm run generate` | Fetch live data, write `assets/*.svg` and `README.md`. Needs the token. |
 | `npm run record` | Same, and save the raw API responses to `fixtures/github.json`. |
-| `npm run preview` | Render from the fixture with no network into `preview/` (open `preview/assets/cluster.svg`). |
+| `npm run preview` | Render from the fixture with no network into `preview/` (open `preview/README.md` in a Markdown preview to see the stacked slices). |
 | `npm test` | Unit and fixture tests. |
-| `npm run prep-images` | Downscale `images/` sources into `images/optimized/` (keeps `cluster.svg` under 2 MB). |
+| `npm run prep-images` | Downscale `images/` sources into `images/optimized/` (keeps the cluster slices under 2 MB together). |
 
 If you re-record the fixture, the fixture tests' expected numbers move with your real data; update them deliberately.
 
