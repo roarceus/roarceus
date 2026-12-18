@@ -292,7 +292,7 @@ Build these from shared helpers: `frame()` (panel with the 3D top and side faces
 - **Concurrency:** use a concurrency group and cancel in-progress runs.
 - **Permissions:** `contents: write`.
 - **Steps:** checkout → setup Node 22 → install → `generate` with `GH_PROFILE_TOKEN: ${{ secrets.GH_PROFILE_TOKEN }}` → commit `assets/` and `README.md` only if changed, as `github-actions[bot]`, message `chore(profile): refresh cluster [skip ci]`.
-- **Branch:** while developing, the workflow runs on `redesign` only.
+- **Branch:** while developing, the workflow ran on `redesign` only. From the merge on, it runs on `main` only (push trigger and job condition both).
 - **Commits:** bot commits do not count toward the owner's contribution graph or streak.
 
 **Token setup** (document this in the repo README for the owner): create a classic personal access token with the `read:user` scope and store it as the repo secret `GH_PROFILE_TOKEN`. If `restrictedContributionsCount` comes back 0 while private contributions are enabled, add the `repo` scope. Optionally add `read:org` so `organizations.totalCount` includes private org memberships (it affects the Organizations trophy). The built-in `GITHUB_TOKEN` cannot see private contributions.

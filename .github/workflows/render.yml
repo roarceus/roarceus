@@ -5,7 +5,7 @@ on:
     - cron: "17 */6 * * *" # every 6 hours; metrics-server shows this interval
   workflow_dispatch:
   push:
-    branches: [redesign] # switch to [main] when merging
+    branches: [main]
     paths:
       - profile.config.yaml
       - README.template.md
@@ -22,8 +22,8 @@ permissions:
 
 jobs:
   render:
-    # While developing, only the redesign branch renders. Switch to 'main' when merging.
-    if: github.ref_name == 'redesign'
+    # Only the default branch renders, so a run on another branch never commits there.
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

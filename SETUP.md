@@ -33,14 +33,11 @@ The built-in `GITHUB_TOKEN` cannot see private contributions, so it isn't used f
 
 If you re-record the fixture, the fixture tests' expected numbers move with your real data; update them deliberately.
 
-## Going live
+## When it runs
 
-The workflow only renders on the `redesign` branch while it is being developed. When merging to `main`, change both places in `.github/workflows/render.yml`:
+The workflow renders on `main` only: every 6 hours on a schedule, by hand from the Actions tab ("Run workflow"), and on pushes to `main` that change the config, template, scripts, images or the workflow itself. Runs on any other branch are skipped, so they never commit there.
 
-- `push.branches: [redesign]` → `[main]`
-- `if: github.ref_name == 'redesign'` → `'main'`
-
-The 6-hourly schedule only runs from the default branch, so it starts once the workflow is on `main`.
+To try changes on a branch first, run `npm run preview` (no token, no network) or `npm run generate` locally, and look at `README.md` on the branch after pushing.
 
 ## Credits
 
