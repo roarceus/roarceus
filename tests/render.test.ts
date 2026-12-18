@@ -121,6 +121,22 @@ describe("requests served", () => {
     assert.ok(led < line, `LEDs (y=${led}) should sit above the count (baseline y=${line})`);
   });
 
+  test("a new digit in a number does not change the embedded fonts (keeps refresh diffs tiny)", async () => {
+    const next = await renderCluster({ ...ctx, views: 2058 }); // "8" appears nowhere else in the ingress slices
+    const style = (svg: string) => svg.match(/<style>[\s\S]*?<\/style>/)![0];
+    const a = byName("route-resume").svg;
+    const b = next.slices.find((s) => s.name === "route-resume")!.svg;
+    assert.notEqual(a, b);
+    assert.equal(style(a), style(b));
+    // Git stores a new version as byte-range copies of the old one, so what matters is the span that differs.
+    let head = 0;
+    while (a[head] === b[head]) head++;
+    let tail = 0;
+    while (tail < a.length - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++;
+    const span = b.length - head - tail;
+    assert.ok(span < 100, `refresh changed a ${span}-byte span`);
+  });
+
   test("left out when the count is unknown", async () => {
     const none = await renderCluster({ ...ctx, views: undefined });
     const svg = none.slices.map((s) => s.svg).join("");
@@ -197,8 +213,13 @@ describe("refresh label", () => {
     return p;
   };
   test("reads the workflow cron", () => {
+    assert.equal(refreshLabel(wf("17 * * * *")), "1h");
     assert.equal(refreshLabel(wf("17 */6 * * *")), "6h");
     assert.equal(refreshLabel(wf("*/30 * * * *")), "30m");
-    assert.equal(refreshLabel(join(dir, "missing.yml")), "6h");
+    assert.equal(refreshLabel(join(dir, "missing.yml")), "1h");
+  });
+
+  test("the real workflow runs hourly", () => {
+    assert.equal(refreshLabel(), "1h");
   });
 });
