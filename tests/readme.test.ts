@@ -15,9 +15,10 @@ const slices: SliceRef[] = [
 describe("README", () => {
   const md = renderReadme(config, slices);
 
-  test("stacks the slices as full-width floats, with nothing between them", () => {
+  test("stacks the slices as full-width floats, one per line, with no blank line", () => {
     const block = clusterBlock(slices);
-    assert.doesNotMatch(block, /\s</, "whitespace between images opens a gap");
+    assert.doesNotMatch(md, /\n\s*\n\s*<(img|a) /, "a blank line would end the HTML block");
+    assert.equal(block.trim().split("\n").length, 3);
     assert.equal(block.match(/<img /g)?.length, 3);
     for (const m of block.matchAll(/<img [^>]*>/g)) assert.match(m[0], /width="100%" align="left"/);
     assert.ok(md.includes(block));
