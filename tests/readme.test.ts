@@ -45,19 +45,24 @@ describe("README", () => {
   });
 });
 
-describe("config: about links", () => {
-  const withAbout = (line: string) => {
+describe("config: about", () => {
+  const withRows = (rows: unknown[]) => {
     const raw = parse(readFileSync("profile.config.yaml", "utf8"));
-    raw.about = [line];
+    raw.about.rows = rows;
     return raw;
   };
 
-  test("well-formed links pass", () => {
-    assert.doesNotThrow(() => validateConfig(withAbout("See my [portfolio](https://example.com) here"), "."));
+  test("text rows and tag rows pass", () => {
+    assert.doesNotThrow(() => validateConfig(withRows([{ label: "a", text: "b", url: "https://x", note: "c" }, { label: "d", tags: ["e"] }]), "."));
   });
 
-  test("malformed links are caught", () => {
-    assert.throws(() => validateConfig(withAbout("See my [portfolio](https://example.com here"), "."), /about\[0\]: malformed link/);
-    assert.throws(() => validateConfig(withAbout("See my [portfolio] here"), "."), /about\[0\]: malformed link/);
+  test("a row needs exactly one of text or tags", () => {
+    assert.throws(() => validateConfig(withRows([{ label: "a" }]), "."), /about\.rows\.0: give either text or tags, not neither/);
+    assert.throws(() => validateConfig(withRows([{ label: "a", text: "b", tags: ["c"] }]), "."), /not both/);
+  });
+
+  test("tag rows can't have a url, and tags can't be empty", () => {
+    assert.throws(() => validateConfig(withRows([{ label: "a", tags: ["b"], url: "https://x" }]), "."), /about\.rows\.0\.url: only a text row/);
+    assert.throws(() => validateConfig(withRows([{ label: "a", tags: [] }]), "."), /about\.rows\.0\.tags: must not be empty/);
   });
 });

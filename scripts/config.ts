@@ -7,6 +7,17 @@ export interface Rack {
   pods: string[];
 }
 
+/** A row in the control plane's configmap/about: a label with either text (optionally a link and a note) or tags. */
+export type AboutRow =
+  | { label: string; text: string; url?: string; note?: string }
+  | { label: string; tags: string[] };
+
+export interface About {
+  headline: string;
+  status?: string; // "Ready · open to roles": the part before the first " · " is drawn green, after a dot
+  rows: AboutRow[];
+}
+
 export interface Link {
   route: string;
   label: string;
@@ -20,7 +31,7 @@ export interface Config {
   greeting: string;
   tagline: string;
   images: { wave: string; coding: string };
-  about: string[];
+  about: About;
   racks: Rack[];
   featured: {
     name: string;
@@ -135,12 +146,25 @@ export function validateConfig(raw: unknown, baseDir: string): Config {
   c.file(raw, "images.wave", baseDir);
   c.file(raw, "images.coding", baseDir);
 
-  c.strList(raw, "about", { nonEmpty: true });
-  // [text](url) marks a link; a "[" or "](" left over after removing well-formed links means a typo.
-  c.list(raw, "about").forEach((line, i) => {
-    if (typeof line !== "string") return;
-    const rest = line.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "");
-    if (/\]\(|\[[^\]]*\]/.test(rest)) c.errors.push(`about[${i}]: malformed link; write it as [text](https://…)`);
+  c.str(raw, "about.headline");
+  if ((raw as { about?: { status?: unknown } }).about?.status !== undefined) c.str(raw, "about.status");
+  c.list(raw, "about.rows", { nonEmpty: true }).forEach((row, i) => {
+    const at = `about.rows.${i}`;
+    c.str(raw, `${at}.label`);
+    const r = (row ?? {}) as Record<string, unknown>;
+    const hasText = r.text !== undefined;
+    const hasTags = r.tags !== undefined;
+    if (hasText === hasTags) {
+      c.errors.push(`${at}: give either text or tags, not ${hasText ? "both" : "neither"}`);
+      return;
+    }
+    if (hasTags) {
+      c.strList(raw, `${at}.tags`, { nonEmpty: true });
+      for (const k of ["url", "note"]) if (r[k] !== undefined) c.errors.push(`${at}.${k}: only a text row can have ${k}`);
+    } else {
+      c.str(raw, `${at}.text`);
+      for (const k of ["url", "note"]) if (r[k] !== undefined) c.str(raw, `${at}.${k}`);
+    }
   });
 
   const racks = c.list(raw, "racks", { nonEmpty: true });

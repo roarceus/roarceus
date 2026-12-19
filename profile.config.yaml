@@ -5,20 +5,20 @@ username: roarceus
 context: sohan-patil                 # shown in "kubectl config current-context <context>"
 timezone: America/Los_Angeles        # IANA zone; decides which date is "today" for the streak
 greeting: "Hi, I’m Sohan"
-tagline: "DevOps & cloud engineer · full-stack developer · CKA certified · Northeastern University"
+tagline: "DevOps & cloud engineer · full-stack developer · CKA certified"
 
 images:                              # embedded in cluster.svg; use the downscaled copies (npm run prep-images)
   wave: images/optimized/wave.gif
   coding: images/optimized/coding.gif
 
-about:                               # control-plane › configmap/about, one line each
-  # [text](url) draws that text in the accent colour and makes the control-plane panel link to the first such url
-  - "Working on cloud computing and full-stack development"
-  - "Expanding my expertise in Go and Kubernetes"
-  - "Certified Kubernetes Administrator (CKA)"
-  - "My [portfolio](https://sohanpatil.dev) runs as a cluster: Running, 0 restarts, hiring Ready"
-  - "Ask me about full-stack and cloud development"
-  - "Fun fact: Rubik’s cubes, Lego and balisongs"
+about:                               # control-plane › configmap/about
+  headline: "I build cloud infra and the apps that run on it."
+  status: "Ready · open to roles"    # optional; the part before the first " · " is drawn green, after a dot
+  rows:                              # each row: label + text (optional url, note) or label + tags
+    # the control-plane panel links to the first row with a url
+    - { label: portfolio, text: sohanpatil.dev, url: "https://sohanpatil.dev", note: "runs as a cluster" }
+    - { label: learning,  tags: [Go, Rust, Kubernetes, CKAD] }
+    - { label: off-duty,  tags: ["Rubik’s", Legos, Balisongs] }
 
 racks:                               # worker nodes, placed in this order, 3 per row, left to right
   - { name: languages,    pods: [TypeScript, JavaScript, Python, Go] }

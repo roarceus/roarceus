@@ -2,7 +2,7 @@
 import type { Config } from "../config.ts";
 import type { Stats } from "../compute/index.ts";
 import { formatThousands } from "../compute/format.ts";
-import { aboutLink, aboutPlain } from "./panels/controlPlane.ts";
+import { aboutLink, aboutRowPlain } from "./panels/controlPlane.ts";
 
 export function headerAlt(config: Config): string {
   return `${config.greeting}. ${config.tagline}`;
@@ -10,8 +10,9 @@ export function headerAlt(config: Config): string {
 
 export function controlPlaneAlt(config: Config): string {
   const link = aboutLink(config);
-  const lines = config.about.map(aboutPlain).join("; ");
-  return `About: ${lines}.${link ? ` Opens ${link.text}.` : ""}`;
+  const a = config.about;
+  const parts = [a.headline.replace(/[.!?]$/, ""), ...(a.status ? [a.status] : []), a.rows.map(aboutRowPlain).join("; ")];
+  return `About: ${parts.join(". ")}.${link ? ` Opens ${link.text}.` : ""}`;
 }
 
 export function racksAlt(config: Config): string {

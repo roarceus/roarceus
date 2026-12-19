@@ -46,7 +46,7 @@ The README shows the cluster as one picture, followed by an invisible view count
 | Order | Slice | File | Link |
 |---|---|---|---|
 | 1 | Header | `assets/cluster-01-header.svg` | none |
-| 2 | Control plane | `assets/cluster-02-control-plane.svg` | the first link in the about lines (section 4): portfolio |
+| 2 | Control plane | `assets/cluster-02-control-plane.svg` | the first about row with a `url` (section 4): portfolio |
 | 3 | Racks | `assets/cluster-03-racks.svg` | none |
 | 4 | Featured | `assets/cluster-04-featured.svg` | `featured.url` |
 | 5 | Metrics-server and hpa | `assets/cluster-05-metrics.svg` | none |
@@ -75,19 +75,19 @@ username: roarceus
 context: sohan-patil                 # shown in "kubectl config current-context <context>"
 timezone: America/Los_Angeles        # IANA zone; decides which calendar date is "today" (section 6.2)
 greeting: "Hi, I’m Sohan"
-tagline: "DevOps & cloud engineer · full-stack developer · CKA certified · Northeastern University"
+tagline: "DevOps & cloud engineer · full-stack developer · CKA certified"
 
 images:
   wave: images/hand-wave.gif
   coding: images/programming.gif
 
-about:                               # control-plane › configmap/about, one line each; [text](url) marks a link
-  - "Working on cloud computing and full-stack development"
-  - "Expanding my expertise in Go and Kubernetes"
-  - "Certified Kubernetes Administrator (CKA)"
-  - "My [portfolio](https://sohanpatil.dev) runs as a cluster: Running, 0 restarts, hiring Ready"
-  - "Ask me about full-stack and cloud development"
-  - "Fun fact: Rubik’s cubes, Lego and balisongs"
+about:                               # control-plane › configmap/about
+  headline: "I build cloud infra and the apps that run on it."
+  status: "Ready · open to roles"    # optional; the part before the first " · " is drawn green, after a dot
+  rows:                              # each row: label + text (optional url, note) or label + tags
+    - { label: portfolio, text: sohanpatil.dev, url: "https://sohanpatil.dev", note: "runs as a cluster" }
+    - { label: learning,  tags: [Go, Rust, Kubernetes, CKAD] }
+    - { label: off-duty,  tags: ["Rubik’s", Legos, Balisongs] }
 
 racks:                               # worker nodes, drawn in this order, 3 per row
   - { name: languages,    pods: [TypeScript, JavaScript, Python, Go] }
@@ -123,7 +123,7 @@ trophies:
   show: earned                       # only earned trophies, in the order of section 6.5
 ```
 
-About lines are plain text in the normal text color, except a word marked `[text](url)`: it is drawn in the peach accent `#ffb48f`, without the markup, and the first such link becomes the control-plane slice's link. One slice carries one link, so a second link in the about lines would be drawn but not clickable. A malformed link (`[text]` without `(url)`, or a missing `)`) fails validation. Nothing inside the cluster is underlined. The featured project name and the ingress route labels also keep the peach accent, without underlines.
+The control plane's `configmap/about` shows a headline (Inter 21 px/600, wrapped), an optional status line (a green dot, then the part before the first " · " in green and the rest muted) and label rows. A row's label sits in a 96 px mono column; its value is either text (16 px; peach if the row has a `url`, followed by a muted " · note") or tags drawn like small pods, which wrap to another line if they run out of room. A row needs exactly one of `text` or `tags`, and only a text row may have `url` or `note`; anything else fails validation. The first row with a `url` becomes the control-plane slice's link; one slice carries one link, so a second `url` would be drawn peach but not clickable. The about content should not repeat the header's tagline. Nothing inside the cluster is underlined. The featured project name and the ingress route labels also keep the peach accent, without underlines.
 
 The coding GIF sits in a 220×220 square slot showing the whole frame (`preserveAspectRatio="xMidYMid meet"`); `npm run prep-images` sizes it to fit.
 
