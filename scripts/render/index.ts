@@ -11,7 +11,7 @@ export const WORKFLOW_PATH = ".github/workflows/render.yml";
 const DEFAULT_REFRESH = "1h";
 export const SIZE_BUDGET = 2 * 1024 * 1024;
 
-/** "17 * * * *" → "1h", "17 *\/6 * * *" → "6h": read from the workflow so the panel always states the real interval. */
+/** "7 * * * *" → "1h", "17 *\/6 * * *" → "6h": read from the workflow so the panel always states the real interval. */
 export function refreshLabel(workflowPath = WORKFLOW_PATH): string {
   if (!existsSync(workflowPath)) return DEFAULT_REFRESH;
   const cron = readFileSync(workflowPath, "utf8").match(/cron:\s*["']([^"']+)["']/)?.[1];

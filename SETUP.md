@@ -37,7 +37,7 @@ If you re-record the fixture, the fixture tests' expected numbers move with your
 
 ## When it runs
 
-The workflow renders on `main` only: every hour on a schedule (GitHub may start it some minutes late), by hand from the Actions tab ("Run workflow"), and on pushes to `main` that change the config, template, scripts, images or the workflow itself. Runs on any other branch are skipped, so they never commit there.
+The workflow renders on `main` only: every hour at :07 on a schedule (off the busy top of the hour, where GitHub drops more runs; GitHub may still start it a few minutes late), by hand from the Actions tab ("Run workflow"), and on pushes to `main` that change the config, template, scripts, images or the workflow itself. Runs on any other branch are skipped, so they never commit there.
 
 To try changes on a branch first, run `npm run preview` (no token, no network) or `npm run generate` locally, and look at `README.md` on the branch after pushing.
 

@@ -242,7 +242,7 @@ describe("refresh label", () => {
     return p;
   };
   test("reads the workflow cron", () => {
-    assert.equal(refreshLabel(wf("17 * * * *")), "1h");
+    assert.equal(refreshLabel(wf("7 * * * *")), "1h");
     assert.equal(refreshLabel(wf("17 */6 * * *")), "6h");
     assert.equal(refreshLabel(wf("*/30 * * * *")), "30m");
     assert.equal(refreshLabel(join(dir, "missing.yml")), "1h");
