@@ -295,7 +295,7 @@ Build these from shared helpers: `frame()` (panel with the 3D top and side faces
 
 `.github/workflows/render.yml`:
 
-- **Triggers:** `schedule` (`17 * * * *`, hourly, owner's choice; originally every 6 hours), `workflow_dispatch`, and `push` to `profile.config.yaml`, `scripts/**` or `images/**`.
+- **Triggers:** `schedule` (`0 * * * *`: the top of every hour, owner's choice; originally every 6 hours. :00 is GitHub's busiest minute, so runs may start some minutes late), `workflow_dispatch`, and `push` to `profile.config.yaml`, `scripts/**` or `images/**`.
 - **Small refreshes:** every font subset that draws any digit also includes all ten digits and `,` `.` `%`, so a changed number leaves the embedded fonts byte-identical and a refresh commit differs from the last only in the numbers' text.
 - **Concurrency:** use a concurrency group and cancel in-progress runs.
 - **Permissions:** `contents: write`.
