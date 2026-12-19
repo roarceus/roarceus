@@ -10,6 +10,8 @@ import { computeStats } from "../scripts/compute/index.ts";
 import { renderCluster, checkWires, checkSlices, LayoutError, LAYOUT } from "../scripts/render/cluster.ts";
 import { refreshLabel, SIZE_BUDGET } from "../scripts/render/index.ts";
 import { racks } from "../scripts/render/panels/racks.ts";
+import { yTicks, dayLabelIndices } from "../scripts/render/panels/hpa.ts";
+import { C } from "../scripts/render/theme.ts";
 import { aboutLink, aboutPlain, parseAbout } from "../scripts/render/panels/controlPlane.ts";
 import { dataUri } from "../scripts/render/images.ts";
 import { measure } from "../scripts/render/text.ts";
@@ -142,6 +144,33 @@ describe("requests served", () => {
     const svg = none.slices.map((s) => s.svg).join("");
     assert.doesNotMatch(svg, /requests served/);
     assert.equal(none.slices.find((s) => s.name === "ingress")!.alt, "ingress/contact");
+  });
+});
+
+describe("hpa chart axes", () => {
+  test("y scale uses round steps of at least 1 and covers the busiest day", () => {
+    assert.deepEqual(yTicks(87), [0, 25, 50, 75, 100]);
+    assert.deepEqual(yTicks(1), [0, 1]);
+    assert.deepEqual(yTicks(3), [0, 1, 2, 3]);
+    assert.deepEqual(yTicks(12), [0, 5, 10, 15]);
+    assert.deepEqual(yTicks(40), [0, 10, 20, 30, 40]);
+    for (const max of [1, 7, 19, 87, 140, 999]) {
+      const t = yTicks(max);
+      assert.ok(t.at(-1)! >= max && t.length >= 2 && t.length <= 6, `max ${max}: ${t}`);
+    }
+  });
+
+  test("day labels: first and last day always, the rest spread evenly", () => {
+    assert.deepEqual(dayLabelIndices(30), [0, 5, 10, 15, 19, 24, 29]);
+    assert.deepEqual(dayLabelIndices(2), [0, 1]);
+  });
+
+  test("the panel draws the scale and day-of-month labels, today brighter, no old captions", () => {
+    const svg = byName("metrics").svg;
+    for (const t of [0, 25, 50, 75, 100]) assert.match(svg, new RegExp(`text-anchor="end"[^>]*>${t}<`));
+    for (const d of [19, 24, 29, 4, 8, 13]) assert.match(svg, new RegExp(`fill="${C.muted}"[^>]*>${d}<`));
+    assert.match(svg, new RegExp(`fill="${C.text}"[^>]*>18<`));
+    assert.doesNotMatch(svg, /scaled with demand|>today<|>nov 19</);
   });
 });
 

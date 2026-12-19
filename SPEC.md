@@ -234,7 +234,12 @@ Expected today (fixture test): MultiLanguage SECRET, LongTimeUser SECRET, Commit
 
 ### 6.6 hpa chart
 
-The last 30 days of the merged calendar, including today. Day 1 sits at the left edge and today at the right. Scale to the 30-day max, with a floor of 1 so an empty month still draws.
+The last 30 days of the merged calendar, including today. Day 1 sits at the left edge and today at the right. The 30-day max has a floor of 1 so an empty month still draws.
+
+Axes (the owner asked for a readable scale):
+- **y:** contributions per day, labelled on the left at round steps (1, 2, 2.5 or 5 × 10^n, never below 1) so about four intervals cover the max; the chart is drawn to the top tick, so max 87 gives 0, 25, 50, 75, 100 and the 87 day reaches 87. A grid line per tick.
+- **x:** a short tick per day. Day-of-month numbers only (no month names, so each number sits centred under its day) under the first and last day, with the ones between spread as evenly as the days allow at about one per 5 days (30 days: 19, 24, 29, 4, 8, 13, 18). Today's number is in the brighter text color. A grid line per labelled day.
+- These replace the reference's "nov 19 · scaled with demand · today" caption row; the streak caption stays below.
 
 ## 7. Render
 
