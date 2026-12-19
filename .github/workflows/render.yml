@@ -2,7 +2,7 @@ name: render
 
 on:
   schedule:
-    - cron: "17 * * * *" # every hour at :17 (off the busy top of the hour); metrics-server shows this interval
+    - cron: "0 * * * *" # top of every hour (owner's choice; GitHub may start it some minutes late at :00); metrics-server shows this interval
   workflow_dispatch:
   push:
     branches: [main]
