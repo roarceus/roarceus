@@ -12,7 +12,7 @@ import { refreshLabel, SIZE_BUDGET } from "../scripts/render/index.ts";
 import { racks } from "../scripts/render/panels/racks.ts";
 import { yTicks, dayLabelIndices } from "../scripts/render/panels/hpa.ts";
 import { C } from "../scripts/render/theme.ts";
-import { aboutLink, aboutPlain, parseAbout } from "../scripts/render/panels/controlPlane.ts";
+import { aboutLink, aboutRowPlain } from "../scripts/render/panels/controlPlane.ts";
 import { dataUri } from "../scripts/render/images.ts";
 import { measure } from "../scripts/render/text.ts";
 
@@ -102,7 +102,7 @@ describe("cluster slices", () => {
 
   test("alt text carries the key numbers", () => {
     const alts = result.slices.map((s) => s.alt).join(" ");
-    for (const s of ["Opens portfolio", "6 worker nodes", "2,054 contributions", "25-day streak (longest 131)", "231 pull requests", "grade A-", "JavaScript 34.8%", "Rainbow Lang User (SECRET)", "Opens https://github.com/trace-survey-analysis"]) {
+    for (const s of ["Opens sohanpatil.dev", "6 worker nodes", "2,054 contributions", "25-day streak (longest 131)", "231 pull requests", "grade A-", "JavaScript 34.8%", "Rainbow Lang User (SECRET)", "Opens https://github.com/trace-survey-analysis"]) {
       assert.ok(alts.includes(s), `missing "${s}"`);
     }
     assert.match(byName("footer").svg, /aria-hidden="true"/);
@@ -174,21 +174,27 @@ describe("hpa chart axes", () => {
   });
 });
 
-describe("about line links", () => {
-  const line = "My [portfolio](https://sohanpatil.dev) runs as a cluster";
-  test("parses [text](url) into words with hrefs", () => {
-    const words = parseAbout(line);
-    assert.deepEqual(words.find((w) => w.href), { t: "portfolio", href: "https://sohanpatil.dev" });
-    assert.equal(aboutPlain(line), "My portfolio runs as a cluster");
+describe("control plane about", () => {
+  test("the first row with a url becomes the control plane's link; none, no href", () => {
+    assert.deepEqual(aboutLink(config), { text: "sohanpatil.dev", href: "https://sohanpatil.dev" });
+    const noLink = { ...config, about: { ...config.about, rows: [{ label: "learning", tags: ["Go"] }] } };
+    assert.equal(aboutLink(noLink), undefined);
   });
 
-  test("the first link becomes the control plane's link; no link, no href", () => {
-    assert.deepEqual(aboutLink(config), { text: "portfolio", href: "https://sohanpatil.dev" });
-    assert.equal(aboutLink({ ...config, about: ["plain text only"] }), undefined);
+  test("draws headline, status, labels and tags; the link text is peach, nothing underlined", () => {
+    const svg = byName("control-plane").svg;
+    assert.match(svg, />I build cloud infra and the apps that run on it\.</);
+    assert.match(svg, new RegExp(`<tspan fill="${C.green}">Ready</tspan> · open to roles`));
+    for (const l of ["portfolio", "learning", "off-duty"]) assert.match(svg, new RegExp(`fill="${C.muted}"[^>]*>${l}<`));
+    for (const t of ["Go", "Rust", "Kubernetes", "CKAD", "Rubik’s", "Legos", "Balisongs"]) assert.match(svg, new RegExp(`>${t}</text>`));
+    assert.match(svg, new RegExp(`fill="${C.link}"[^>]*>sohanpatil\.dev<`));
+    assert.doesNotMatch(svg, /underline/);
   });
 
-  test("the link word is drawn peach, without an underline", () => {
-    assert.match(byName("control-plane").svg, /<tspan fill="#ffb48f">portfolio <\/tspan>/);
+  test("rows read as plain text in the alt", () => {
+    assert.equal(aboutRowPlain({ label: "learning", tags: ["Go", "Rust"] }), "learning: Go, Rust");
+    assert.equal(aboutRowPlain({ label: "portfolio", text: "x.dev", url: "https://x.dev", note: "runs" }), "portfolio: x.dev, runs");
+    assert.match(byName("control-plane").alt, /^About: I build cloud infra and the apps that run on it\. Ready · open to roles\. portfolio: .*Opens sohanpatil\.dev\.$/);
   });
 });
 
