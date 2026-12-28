@@ -64,14 +64,16 @@ test("languages follow the spec formula (per-language repo counts)", () => {
   assert.deepEqual(
     stats.languages.map((l) => `${l.name} ${l.percent.toFixed(1)}`),
     [
-      "JavaScript 34.8",
-      "Python 33.7",
-      "TypeScript 16.5",
-      "Go 4.4",
+      "JavaScript 34.1",
+      "Python 33.0",
+      "TypeScript 16.2",
+      "Go 4.3",
       "Astro 3.2",
-      "Dockerfile 3.1",
-      "HCL 3.0",
+      "Dockerfile 3.0",
+      "HCL 2.9",
       "Shell 1.3",
+      "Solidity 1.1",
+      "PowerShell 0.9",
     ],
   );
 });
