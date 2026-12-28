@@ -48,7 +48,7 @@ languages:
   hide: [html, java, css, scss, php] # case-insensitive
   size_weight: 0.3
   count_weight: 0.7
-  count: 8
+  count: 10
 
 trophies:
   show: earned                       # only earned trophies, in the fixed order of SPEC.md 6.5

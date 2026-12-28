@@ -102,7 +102,7 @@ describe("cluster slices", () => {
 
   test("alt text carries the key numbers", () => {
     const alts = result.slices.map((s) => s.alt).join(" ");
-    for (const s of ["Opens sohanpatil.dev", "6 worker nodes", "2,054 contributions", "25-day streak (longest 131)", "231 pull requests", "grade A-", "JavaScript 34.8%", "Rainbow Lang User (SECRET)", "Opens https://github.com/trace-survey-analysis"]) {
+    for (const s of ["Opens sohanpatil.dev", "6 worker nodes", "2,054 contributions", "25-day streak (longest 131)", "231 pull requests", "grade A-", "JavaScript 34.1%", "Rainbow Lang User (SECRET)", "Opens https://github.com/trace-survey-analysis"]) {
       assert.ok(alts.includes(s), `missing "${s}"`);
     }
     assert.match(byName("footer").svg, /aria-hidden="true"/);
@@ -251,10 +251,10 @@ describe("refresh label", () => {
     assert.equal(refreshLabel(wf("7 * * * *")), "1h");
     assert.equal(refreshLabel(wf("17 */6 * * *")), "6h");
     assert.equal(refreshLabel(wf("*/30 * * * *")), "30m");
-    assert.equal(refreshLabel(join(dir, "missing.yml")), "1h");
+    assert.equal(refreshLabel(join(dir, "missing.yml")), "6h");
   });
 
-  test("the real workflow runs hourly", () => {
-    assert.equal(refreshLabel(), "1h");
+  test("the real workflow runs every 6 hours", () => {
+    assert.equal(refreshLabel(), "6h");
   });
 });
